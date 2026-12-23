@@ -6,7 +6,7 @@
 <title>Wojtek's Timer</title>
 <style>
 :root{--bg:#101010;--panel:#191919;--panel2:#222;--orange:#ff8a00;--muted:#9a9a9a;--green:#57df83;--red:#ff5555}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#252019 0,#101010 55%);color:#f5f5f5;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:radial-gradient(ellipse at top,#252019 0,#101010 55%);color:#f5f5f5;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
 header{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,48px);border-bottom:1px solid #30271f}
 .logo{font-weight:900;letter-spacing:1.5px;font-size:clamp(20px,3vw,28px)}.logo span{color:var(--orange)}
 .wrap{max-width:1100px;margin:28px auto;padding:0 16px}.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -34,7 +34,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,t
  </div>
  <div class="scramble" id="scramble">Ładowanie scramble…</div>
  <div class="timerbox" id="timerbox" tabindex="0" role="button" aria-label="Timer. Spacja rozpoczyna i zatrzymuje pomiar">
-  <div id="time">0.00</div><div id="hint">SPACJA lub kliknij, aby rozpocząć</div>
+  <div id="time">0.00</div><div id="hint">PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START</div>
  </div>
  <div class="stats">
   <div class="stat"><small>AO5</small><strong id="ao5">—</strong></div>
@@ -46,12 +46,12 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,t
   <section class="section"><h3>Historia ułożeń</h3><div class="row" style="margin-bottom:10px"><button id="plus2">Dodaj +2</button><button id="dnf">Oznacz DNF</button><button id="undo">Cofnij</button><button id="clear">Wyczyść</button></div>
    <table><thead><tr><th>#</th><th>Czas</th><th>Scramble</th></tr></thead><tbody id="history"><tr><td colspan="3" class="muted">Brak wyników</td></tr></tbody></table>
   </section>
-  <section class="section"><h3>Statystyki</h3><p class="muted">Ao5: średnia z 5 wyników po odrzuceniu najlepszego i najgorszego.</p><p class="muted">Ao100: średnia ze 100 wyników po odrzuceniu 5 najlepszych i 5 najgorszych.</p><p class="muted">Kliknij wynik na liście, aby przełączyć karę: OK → +2 → DNF.</p><p class="muted">Skróty: SPACJA – start/stop, ESC – anuluj przygotowanie.</p></section>
+  <section class="section"><h3>Statystyki</h3><p class="muted">Ao5: średnia z 5 wyników po odrzuceniu najlepszego i najgorszego.</p><p class="muted">Ao100: średnia ze 100 wyników po odrzuceniu 5 najlepszych i 5 najgorszych.</p><p class="muted">Kliknij wynik na liście, aby przełączyć karę: OK → +2 → DNF.</p><p class="muted">Skróty: przytrzymaj SPACJĘ i puść, aby wystartować; SPACJA podczas pomiaru zatrzymuje.</p></section>
  </div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let solves=JSON.parse(localStorage.getItem('cstimer-solves')||'[]'), currentScramble='', startedAt=0, elapsed=0, running=false, holding=false, holdTimer=null, raf=null, pendingPenalty=null;
+let solves=JSON.parse(localStorage.getItem('cstimer-solves')||'[]'), currentScramble='', startedAt=0, elapsed=0, running=false, holding=false, raf=null;
 const faces=['R','L','U','D','F','B'], suffix=["","'","2"];
 function scramble(){
  const cube=$('cube').value, len=cube==='2x2'?11:cube==='4x4'?40:20, moves=[];
@@ -62,7 +62,6 @@ function scramble(){
   if(f===prev || axis[f]===prevAxis) continue;
   let prefix='';
   if(cube==='4x4' && Math.random()<.42) prefix=Math.random()<.5?'w':'2';
-  if(cube==='4x4' && prefix==='2') prefix='2';
   moves.push(prefix+f+suffix[Math.floor(Math.random()*3)]);
   prev=f;prevAxis=axis[f];
  }
@@ -74,13 +73,12 @@ function value(s){return s.penalty==='DNF'?Infinity:s.ms+(s.penalty==='+2'?2000:
 function avg(arr,n){
  if(arr.length<n)return null;
  let vals=arr.slice(-n).map(value).sort((a,b)=>a-b);
- if(vals.some(v=>!Number.isFinite(v))) vals=vals.filter(Number.isFinite);
- if(n===5){vals=arr.slice(-n).map(value).sort((a,b)=>a-b);if(!Number.isFinite(vals[0])||!Number.isFinite(vals[vals.length-1]))return 'DNF';vals=vals.slice(1,-1);}
- else {vals=arr.slice(-n).map(value).sort((a,b)=>a-b);if(vals.slice(-5).some(v=>!Number.isFinite(v)))return 'DNF';vals=vals.slice(5,-5);}
+ if(n===5){if(!Number.isFinite(vals[0])||!Number.isFinite(vals[vals.length-1]))return 'DNF';vals=vals.slice(1,-1);}
+ else {if(vals.slice(-5).some(v=>!Number.isFinite(v)))return 'DNF';vals=vals.slice(5,-5);}
  return fmt(vals.reduce((a,b)=>a+b,0)/vals.length);
 }
 function updateStats(){
- localStorage.setItem('cstimer-solves', JSON.stringify(solves));
+ localStorage.setItem('cstimer-solves',JSON.stringify(solves));
  $('ao5').textContent=avg(solves,5)??'—';$('ao100').textContent=avg(solves,100)??'—';
  const valid=solves.filter(s=>Number.isFinite(value(s)));
  $('pb').textContent=valid.length?fmt(Math.min(...valid.map(value))):'—';
@@ -89,17 +87,31 @@ function updateStats(){
  $('history').innerHTML=solves.length?solves.slice().reverse().map((s,i)=>`<tr><td>${solves.length-i}</td><td class="result ${s.penalty==='DNF'?'bad':''}" data-id="${s.id}">${s.penalty==='DNF'?'DNF':fmt(value(s))}</td><td class="muted">${s.scramble.slice(0,34)}${s.scramble.length>34?'…':''}</td></tr>`).join(''):'<tr><td colspan="3" class="muted">Brak wyników</td></tr>';
 }
 function draw(){if(!running)return;elapsed=performance.now()-startedAt;$('time').textContent=fmt(elapsed);raf=requestAnimationFrame(draw);}
-function start(){if(running)return;running=true;holding=false;elapsed=0;startedAt=performance.now();$('timerbox').classList.remove('ready');$('timerbox').classList.add('running');$('hint').textContent='MIERZENIE…';draw();}
-function stop(){if(!running)return;running=false;cancelAnimationFrame(raf);elapsed=performance.now()-startedAt;solves.push({id:Date.now()+Math.random(),ms:elapsed,penalty:'',scramble:currentScramble});$('time').textContent=fmt(elapsed);$('timerbox').classList.remove('running','ready');$('hint').textContent='SPACJA lub kliknij, aby rozpocząć';newScramble();updateStats();}
-function prepare(){if(running)return;holding=true;$('timerbox').classList.add('ready');$('time').style.color='var(--green)';$('hint').textContent='PUŚĆ, ABY STARTOWAĆ';}
-function cancelPrepare(){$('timerbox').classList.remove('ready');$('time').style.color='';$('hint').textContent='SPACJA lub kliknij, aby rozpocząć';holding=false;}
-function keydown(e){if(e.code!=='Space'||e.repeat)return;e.preventDefault();if(running){stop();return;}prepare();}
-function keyup(e){if(e.code!=='Space')return;e.preventDefault();if(holding){cancelPrepare();$('time').style.color='';start();}}
-document.addEventListener('keydown',keydown);document.addEventListener('keyup',keyup);
+function start(){if(running)return;running=true;holding=false;elapsed=0;startedAt=performance.now();$('timerbox').classList.remove('ready');$('timerbox').classList.add('running');$('time').style.color='';$('hint').textContent='MIERZENIE…';draw();}
+function stop(){if(!running)return;running=false;cancelAnimationFrame(raf);elapsed=performance.now()-startedAt;solves.push({id:Date.now()+Math.random(),ms:elapsed,penalty:'',scramble:currentScramble});$('time').textContent=fmt(elapsed);$('timerbox').classList.remove('running','ready');$('hint').textContent='PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START';newScramble();updateStats();}
+function prepare(){if(running||holding)return;holding=true;$('timerbox').classList.add('ready');$('time').style.color='var(--green)';$('hint').textContent='PUŚĆ SPACJĘ, ABY STARTOWAĆ';}
+function cancelPrepare(){if(!holding)return;holding=false;$('timerbox').classList.remove('ready');$('time').style.color='';$('hint').textContent='PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START';}
+function onSpaceDown(e){
+ if(e.code!=='Space')return;
+ // Zablokuj domyślne przewijanie strony ZAWSZE, także przy powtarzanych zdarzeniach keydown.
+ e.preventDefault();
+ if(e.repeat)return;
+ if(running){stop();return;}
+ prepare();
+}
+function onSpaceUp(e){
+ if(e.code!=='Space')return;
+ e.preventDefault();
+ if(holding){cancelPrepare();start();}
+}
+// Capture=true przechwytuje spację zanim przeglądarka lub element strony ją obsłuży.
+document.addEventListener('keydown',onSpaceDown,true);
+document.addEventListener('keyup',onSpaceUp,true);
+window.addEventListener('blur',cancelPrepare);
 $('timerbox').addEventListener('click',()=>{if(running)stop();else start();});
 $('newScramble').onclick=newScramble;$('cube').onchange=newScramble;
 $('plus2').onclick=()=>{if(solves.length){let s=solves.at(-1);s.penalty=s.penalty==='+2'?'':s.penalty==='DNF'?'DNF':'+2';updateStats();}};
-$('dnf').onclick=()=>{if(solves.length){let s=solves.at(-1);s.penalty=s.penalty==='DNF'?'': 'DNF';updateStats();}};
+$('dnf').onclick=()=>{if(solves.length){let s=solves.at(-1);s.penalty=s.penalty==='DNF'?'':'DNF';updateStats();}};
 $('undo').onclick=()=>{solves.pop();updateStats();};
 $('clear').onclick=()=>{if(confirm('Usunąć całą historię ułożeń?')){solves=[];updateStats();}};
 $('history').onclick=e=>{let cell=e.target.closest('[data-id]');if(!cell)return;let s=solves.find(x=>String(x.id)===cell.dataset.id);if(!s)return;s.penalty=s.penalty===''?'+2':s.penalty==='+2'?'DNF':'';updateStats();};
