@@ -1,195 +1,758 @@
-DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Wojtek's Timer</title>
 <style>
-:root{--bg:#101010;--panel:#191919;--panel2:#222;--orange:#ff8a00;--muted:#9a9a9a;--green:#57df83;--red:#ff5555}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#252019 0,#101010 55%);color:#f5f5f5;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
-header{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,48px);border-bottom:1px solid #30271f}.logo{font-weight:900;letter-spacing:1.5px;font-size:clamp(20px,3vw,28px)}.logo span{color:var(--orange)}
-.wrap{max-width:1100px;margin:28px auto;padding:0 16px}.top,.row,.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-select,input,button{background:var(--panel2);color:#fff;border:1px solid #3b3b3b;border-radius:10px;padding:11px 14px;font-size:14px}input{min-width:0}select:focus,button:focus,input:focus{outline:2px solid var(--orange)}button{cursor:pointer}button:hover{border-color:var(--orange)}.active{background:var(--orange);color:#111;border-color:var(--orange);font-weight:800}
-.tabs{margin:18px 0}.tabs button{flex:1;min-width:130px}.page{display:none}.page.visible{display:block}
-.scramble{margin:18px 0 12px;background:#171717;border:1px solid #302a24;border-radius:14px;padding:18px;text-align:center;min-height:82px;font-size:clamp(16px,2.4vw,22px);line-height:1.7;letter-spacing:1px;color:#f0e5d8}
-.timerbox{background:linear-gradient(145deg,#191919,#141414);border:1px solid #302a24;border-radius:20px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:border-color .12s}
-.timerbox.ready{border-color:var(--green)}.timerbox.running{border-color:var(--orange)}#time{font-size:clamp(76px,15vw,150px);font-weight:800;letter-spacing:-5px;font-variant-numeric:tabular-nums;color:#fff}#hint{color:var(--muted);font-size:14px;margin-top:8px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.stat,.section,.algcard{background:var(--panel);border:1px solid #303030;border-radius:14px;padding:14px}.stat small{color:var(--muted);display:block;margin-bottom:7px}.stat strong{font-size:22px;font-variant-numeric:tabular-nums}.bottom{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.section h3{margin:0 0 12px;font-size:16px}.muted{color:var(--muted);font-size:13px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #303030;font-size:14px}th{color:var(--muted);font-weight:500}.result{cursor:pointer}.result:hover{color:var(--orange)}.bad{color:var(--red)}
-.algtools{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin-bottom:14px}.alggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.algcard{display:flex;flex-direction:column;gap:9px}.case-diagram{display:block;width:100%;height:118px;object-fit:contain;background:#f4f4f4;border-radius:9px;padding:7px}.alghead{display:flex;justify-content:space-between;gap:8px;align-items:center}.algname{font-weight:800;color:var(--orange)}.algmoves{font-size:17px;line-height:1.6;overflow-wrap:anywhere}.algmeta{color:var(--muted);font-size:12px}.algcard button{align-self:flex-start}.learned{accent-color:var(--orange)}.notice{padding:12px;border:1px solid #59401f;border-radius:10px;background:#21190f;color:#f0d7b6;margin:10px 0;font-size:13px}
-.attackbox{background:var(--panel);border:1px solid #303030;border-radius:16px;padding:20px;margin-top:14px}.attacktime{font-size:clamp(60px,12vw,110px);font-weight:800;text-align:center;font-variant-numeric:tabular-nums}.attackalg{font-size:19px;line-height:1.7;overflow-wrap:anywhere;color:var(--green)}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.bottom{grid-template-columns:1fr}.timerbox{min-height:250px}#time{letter-spacing:-3px}.algtools{grid-template-columns:1fr}.alggrid{grid-template-columns:1fr}}
-</style></head>
+:root{
+  --bg:#101010;
+  --panel:#1b1b1b;
+  --panel2:#242424;
+  --orange:#ff7900;
+  --orange2:#ff9b38;
+  --text:#f5f5f5;
+  --muted:#aaa;
+  --border:#343434;
+  --red:#ff4545;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+header{
+  background:#181818;
+  border-bottom:2px solid var(--orange);
+  padding:18px;
+  text-align:center;
+}
+header h1{
+  color:var(--orange);
+  margin:0;
+  font-size:28px;
+}
+header p{color:var(--muted);margin:7px 0 0}
+nav{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  padding:14px;
+  flex-wrap:wrap;
+}
+button,select,input{
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--border);
+  padding:11px 15px;
+  border-radius:8px;
+  font-size:15px;
+}
+button{cursor:pointer}
+button:hover{border-color:var(--orange)}
+button.active{
+  background:var(--orange);
+  color:#111;
+  font-weight:bold;
+  border-color:var(--orange);
+}
+button.danger{border-color:var(--red)}
+main{
+  max-width:1000px;
+  margin:auto;
+  padding:15px;
+}
+.page{display:none}
+.page.active{display:block}
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+  margin-bottom:15px;
+}
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.muted{color:var(--muted)}
+.timer{
+  text-align:center;
+  font-size:clamp(65px,15vw,120px);
+  font-weight:bold;
+  font-variant-numeric:tabular-nums;
+  margin:35px 0;
+  color:var(--text);
+}
+.timer.ready{color:#36df70}
+.scramble{
+  text-align:center;
+  color:var(--orange2);
+  font-size:21px;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+  margin:20px 0;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:10px;
+}
+.stat{
+  background:var(--panel2);
+  border-radius:9px;
+  padding:14px;
+  text-align:center;
+}
+.stat strong{
+  display:block;
+  color:var(--orange);
+  font-size:23px;
+  margin-top:6px;
+}
+h2,h3{color:var(--orange)}
+h2{margin-top:0}
+.list{
+  line-height:2;
+  overflow-wrap:anywhere;
+}
+.case-card{
+  background:var(--panel2);
+  padding:14px;
+  border-radius:9px;
+  margin:10px 0;
+}
+.case-card button{margin:4px}
+.attacktime{
+  font-size:65px;
+  text-align:center;
+  font-weight:bold;
+  margin:20px;
+}
+input{max-width:100%}
+[hidden]{display:none!important}
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:25px;
+  font-size:13px;
+}
+@media(max-width:600px){
+  nav button{flex:1}
+  .panel{padding:13px}
+  .scramble{font-size:18px}
+}
+</style>
+</head>
 <body>
-<header><div class="logo">WOJTEK'S <span>TIMER</span></div><div class="muted">SPEEDCUBING TIMER</div></header>
-<main class="wrap">
-<nav class="tabs"><button class="active" data-page="timerPage">TIMER</button><button data-page="learnPage">NAUKA ALGORYTMÓW</button><button data-page="attackPage">TIME ATTACK</button></nav>
-<section id="timerPage" class="page visible">
- <div class="top"><label for="cube" class="muted">KOSTKA</label><select id="cube"><option value="3x3">3×3×3</option><option value="2x2">2×2×2</option><option value="4x4">4×4×4</option></select><button id="newScramble">Nowy scramble</button><span class="muted" id="solveCount">0 ułożeń</span></div>
- <div class="scramble" id="scramble">Ładowanie scramble…</div>
- <div class="timerbox" id="timerbox" tabindex="0" role="button" aria-label="Timer. Spacja rozpoczyna i zatrzymuje pomiar"><div id="time">0.00</div><div id="hint">PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START</div></div>
- <div class="stats"><div class="stat"><small>AO5</small><strong id="ao5">—</strong></div><div class="stat"><small>AO100</small><strong id="ao100">—</strong></div><div class="stat"><small>PB SINGLE</small><strong id="pb">—</strong></div><div class="stat"><small>OSTATNIE</small><strong id="last">—</strong></div></div>
- <div class="bottom"><section class="section"><h3>Historia ułożeń</h3><div class="row" style="margin-bottom:10px"><button id="plus2">Dodaj +2</button><button id="dnf">Oznacz DNF</button><button id="undo">Cofnij</button><button id="clear">Wyczyść</button></div><table><thead><tr><th>#</th><th>Czas</th><th>Scramble</th></tr></thead><tbody id="history"><tr><td colspan="3" class="muted">Brak wyników</td></tr></tbody></table></section>
- <section class="section"><h3>Statystyki</h3><p class="muted">Ao5: średnia z 5 wyników po odrzuceniu najlepszego i najgorszego.</p><p class="muted">Ao100: średnia ze 100 wyników po odrzuceniu 5 najlepszych i 5 najgorszych.</p><p class="muted">Kliknij wynik na liście, aby przełączyć karę: OK → +2 → DNF.</p><p class="muted">Skróty: przytrzymaj SPACJĘ i puść, aby wystartować; SPACJA podczas pomiaru zatrzymuje.</p></section></div>
-</section>
-<section id="learnPage" class="page">
- <div class="section"><h2 style="margin-top:0">Pełna baza CFOP</h2><p class="muted">119 standardowych przypadków: 41 F2L, 57 OLL i 21 PLL. Algorytmy i schematy są pobierane z publicznej bazy CFOP. Ta wersja odświeża pamięć podręczną, aby nie używać błędnych danych z poprzedniej wersji.</p>
- <div class="algtools"><select id="algType"><option value="OLL">OLL — 57 przypadków</option><option value="PLL">PLL — 21 przypadków</option><option value="F2L">F2L — 41 przypadków</option></select><select id="algFilter"><option value="all">Wszystkie</option><option value="todo">Do nauki</option><option value="learned">Nauczone</option></select><input id="algSearch" placeholder="Szukaj numeru, nazwy lub ruchów…"></div>
- <div id="dataStatus" class="notice">Pobieranie pełnych zestawów algorytmów…</div><button id="retryData" type="button">Spróbuj ponownie</button><div class="muted" id="algCount"></div><div class="alggrid" id="algGrid"></div>
- <div style="margin-top:18px"><h3>Dodaj własny algorytm</h3><div class="row"><select id="customType"><option>OLL</option><option>PLL</option><option>F2L</option></select><input id="customName" placeholder="Nazwa przypadku"><input id="customMoves" style="flex:1" placeholder="Algorytm, np. R U R' U'"><button id="addCustom">Dodaj</button></div><div id="customList" class="muted" style="margin-top:10px"></div></div>
- </div>
-</section>
-<section id="attackPage" class="page">
- <div class="section"><h2 style="margin-top:0">Time Attack</h2><p class="muted">Wybierz kategorię, wylosuj przypadek i wykonaj algorytm na kostce. Scramble treningowy jest odwrotnością algorytmu, a nie oficjalnym scramble WCA.</p><div class="row"><select id="attackType"><option value="PLL">PLL</option><option value="OLL">OLL</option><option value="F2L">F2L</option></select><button id="drawCase" class="active">Losuj przypadek</button><button id="showAlg">Pokaż algorytm</button></div><div class="attackbox"><div class="muted" id="attackName">Wylosuj przypadek, aby zacząć</div><div class="scramble" id="attackScramble">—</div><div class="attacktime" id="attackTime">0.00</div><div class="row" style="justify-content:center"><button id="attackStart" class="active">Start / Stop (Spacja)</button><button id="attackReset">Reset</button></div><p id="attackAlgorithm" class="attackalg" hidden></p><p class="muted" id="attackHint">Spacja lub przycisk rozpoczyna i zatrzymuje pomiar.</p></div><h3>Ostatnie próby</h3><div id="attackHistory" class="muted">Brak prób.</div></div>
-</section>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-let solves=JSON.parse(localStorage.getItem('cstimer-solves')||'[]'),currentScramble='',startedAt=0,elapsed=0,running=false,holding=false,raf=null;
-const faces=['R','L','U','D','F','B'],suffix=["","'","2"];
-function scramble(){const cube=$('cube').value,len=cube==='2x2'?11:cube==='4x4'?40:20,moves=[];let prev='',prevAxis='';const axis={R:'x',L:'x',U:'y',D:'y',F:'z',B:'z'};while(moves.length<len){const f=faces[Math.floor(Math.random()*6)];if(f===prev||axis[f]===prevAxis)continue;let prefix='';if(cube==='4x4'&&Math.random()<.42)prefix=Math.random()<.5?'w':'2';moves.push(prefix+f+suffix[Math.floor(Math.random()*3)]);prev=f;prevAxis=axis[f];}return moves.join(' ')}
-function newScramble(){currentScramble=scramble();$('scramble').textContent=currentScramble}
-function fmt(ms){if(ms==null)return'—';let s=ms/1000,m=Math.floor(s/60),sec=(s%60).toFixed(2).padStart(5,'0');return m?`${m}:${sec}`:sec}
-function value(s){return s.penalty==='DNF'?Infinity:s.ms+(s.penalty==='+2'?2000:0)}
-function avg(arr,n){if(arr.length<n)return null;let vals=arr.slice(-n).map(value).sort((a,b)=>a-b);if(n===5){if(!Number.isFinite(vals[0])||!Number.isFinite(vals.at(-1)))return'DNF';vals=vals.slice(1,-1)}else{if(vals.slice(-5).some(v=>!Number.isFinite(v)))return'DNF';vals=vals.slice(5,-5)}return fmt(vals.reduce((a,b)=>a+b,0)/vals.length)}
-function updateStats(){localStorage.setItem('cstimer-solves',JSON.stringify(solves));$('ao5').textContent=avg(solves,5)??'—';$('ao100').textContent=avg(solves,100)??'—';const valid=solves.filter(s=>Number.isFinite(value(s)));$('pb').textContent=valid.length?fmt(Math.min(...valid.map(value))):'—';$('last').textContent=solves.length?(solves.at(-1).penalty==='DNF'?'DNF':fmt(value(solves.at(-1)))):'—';$('solveCount').textContent=`${solves.length} ułożeń`;$('history').innerHTML=solves.length?solves.slice().reverse().map((s,i)=>`<tr><td>${solves.length-i}</td><td class="result ${s.penalty==='DNF'?'bad':''}" data-id="${s.id}">${s.penalty==='DNF'?'DNF':fmt(value(s))}</td><td class="muted">${String(s.scramble||'').slice(0,34)}${(s.scramble||'').length>34?'…':''}</td></tr>`).join(''):'<tr><td colspan="3" class="muted">Brak wyników</td></tr>'}
-function draw(){if(!running)return;elapsed=performance.now()-startedAt;$('time').textContent=fmt(elapsed);raf=requestAnimationFrame(draw)}
-function start(){if(running)return;running=true;holding=false;elapsed=0;startedAt=performance.now();$('timerbox').classList.remove('ready');$('timerbox').classList.add('running');$('time').style.color='';$('hint').textContent='MIERZENIE…';draw()}
-function stop(){if(!running)return;running=false;cancelAnimationFrame(raf);elapsed=performance.now()-startedAt;solves.push({id:Date.now()+Math.random(),ms:elapsed,penalty:'',scramble:currentScramble});$('time').textContent=fmt(elapsed);$('timerbox').classList.remove('running','ready');$('hint').textContent='PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START';newScramble();updateStats()}
-function prepare(){if(running||holding)return;holding=true;$('timerbox').classList.add('ready');$('time').style.color='var(--green)';$('hint').textContent='PUŚĆ SPACJĘ, ABY STARTOWAĆ'}
-function cancelPrepare(){if(!holding)return;holding=false;$('timerbox').classList.remove('ready');$('time').style.color='';$('hint').textContent='PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START'}
-function onSpaceDown(e){if(e.code!=='Space')return;e.preventDefault();if(e.repeat)return;if($('attackPage').classList.contains('visible')){attackToggle();return}if(running){stop();return}prepare()}
-function onSpaceUp(e){if(e.code!=='Space')return;e.preventDefault();if(holding){cancelPrepare();start()}}
-document.addEventListener('keydown',onSpaceDown,true);document.addEventListener('keyup',onSpaceUp,true);window.addEventListener('blur',cancelPrepare);
-$('timerbox').addEventListener('click',()=>{if(running)stop();else start()});$('newScramble').onclick=newScramble;$('cube').onchange=newScramble;
-$('plus2').onclick=()=>{if(solves.length){let s=solves.at(-1);s.penalty=s.penalty==='+2'?'':s.penalty==='DNF'?'DNF':'+2';updateStats()}};
-$('dnf').onclick=()=>{if(solves.length){let s=solves.at(-1);s.penalty=s.penalty==='DNF'?'':'DNF';updateStats()}};
-$('undo').onclick=()=>{solves.pop();updateStats()};$('clear').onclick=()=>{if(confirm('Usunąć całą historię ułożeń?')){solves=[];updateStats()}};
-$('history').onclick=e=>{let cell=e.target.closest('[data-id]');if(!cell)return;let s=solves.find(x=>String(x.id)===cell.dataset.id);if(!s)return;s.penalty=s.penalty===''?'+2':s.penalty==='+2'?'DNF':'';updateStats()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!running)cancelPrepare()});
-newScramble();updateStats();
 
-// Baza CFOP — pobieranie z kilku niezależnych źródeł.
-const DATA_FILES={OLL:'cfop-oll.json',PLL:'cfop-pll.json',F2L:'cfop-f2l.json'};
-const DATA_ROOT='cfop-app/public/data/';
-const DATA_CACHE_KEY='wojteks-alg-cache-v4';
-let algorithms={OLL:[],PLL:[],F2L:[]},dataReady=false;
-let learned=JSON.parse(localStorage.getItem('wojteks-learned')||'{}');
-let custom=JSON.parse(localStorage.getItem('wojteks-custom-algs')||'[]');
-function arrFrom(raw){
-  if(Array.isArray(raw))return raw;
-  if(raw&&Array.isArray(raw.algorithms))return raw.algorithms;
-  if(raw&&Array.isArray(raw.cases))return raw.cases;
-  if(raw&&Array.isArray(raw.data))return raw.data;
-  return [];
+<header>
+  <h1>WOJTEK'S TIMER</h1>
+  <p>Speedcubing timer · Algorithm trainer · Time Attack</p>
+</header>
+
+<nav>
+  <button class="active" data-page="timerPage">Timer</button>
+  <button data-page="learnPage">Algorytmy</button>
+  <button data-page="attackPage">Time Attack</button>
+</nav>
+
+<main>
+
+<section id="timerPage" class="page active">
+  <div class="panel">
+    <div class="row">
+      <select id="cube">
+        <option value="3x3">3×3</option>
+        <option value="2x2">2×2</option>
+        <option value="4x4">4×4</option>
+      </select>
+      <button id="newScramble" class="active">Nowy scramble</button>
+    </div>
+
+    <div id="scramble" class="scramble">Naciśnij „Nowy scramble”</div>
+
+    <div id="timer" class="timer">0.00</div>
+
+    <p class="muted" style="text-align:center">
+      Przytrzymaj SPACJĘ, aby przygotować timer. Puść, aby rozpocząć.
+      Naciśnij SPACJĘ ponownie, aby zatrzymać.
+    </p>
+
+    <div class="row">
+      <button id="manualStart" class="active">Start / Stop</button>
+      <button id="resetTimer">Reset</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Statystyki</h2>
+    <div class="stats">
+      <div class="stat">Ostatni czas<strong id="lastTime">—</strong></div>
+      <div class="stat">PB<strong id="pb">—</strong></div>
+      <div class="stat">Ao5<strong id="ao5">—</strong></div>
+      <div class="stat">Ao100<strong id="ao100">—</strong></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Historia</h2>
+    <div class="row">
+      <button id="plusTwo">+2</button>
+      <button id="dnf" class="danger">DNF</button>
+      <button id="clearHistory">Wyczyść historię</button>
+    </div>
+    <div id="solveHistory" class="list muted">Brak wyników.</div>
+  </div>
+</section>
+
+<section id="learnPage" class="page">
+  <div class="panel">
+    <h2>Nauka algorytmów</h2>
+    <div class="row">
+      <select id="learnType">
+        <option value="OLL">OLL</option>
+        <option value="PLL">PLL</option>
+        <option value="F2L">F2L</option>
+      </select>
+      <input id="caseSearch" placeholder="Szukaj przypadku...">
+    </div>
+    <div id="learnStatus" class="muted">Ładowanie bazy algorytmów...</div>
+    <div id="caseList"></div>
+  </div>
+</section>
+
+<section id="attackPage" class="page">
+  <div class="panel">
+    <h2>Time Attack</h2>
+    <div class="row">
+      <select id="attackType">
+        <option value="OLL">OLL</option>
+        <option value="PLL">PLL</option>
+        <option value="F2L">F2L</option>
+      </select>
+      <button id="drawCase" class="active">Losuj przypadek</button>
+      <button id="showAlg">Pokaż algorytm</button>
+    </div>
+
+    <h3 id="attackName">Wylosuj przypadek</h3>
+    <div id="attackScramble" class="scramble">—</div>
+
+    <div class="row">
+      <button id="copyAttackScramble">Kopiuj scramble</button>
+    </div>
+
+    <div id="attackTime" class="attacktime">0.00</div>
+
+    <div class="row">
+      <button id="attackStart" class="active">Start / Stop (Spacja)</button>
+      <button id="attackReset">Reset</button>
+    </div>
+
+    <p id="attackHint" class="muted" style="text-align:center">
+      Wylosuj przypadek, a następnie rozpocznij pomiar.
+    </p>
+
+    <div id="attackAlgorithm" hidden></div>
+  </div>
+
+  <div class="panel">
+    <h2>Statystyki Time Attack</h2>
+    <div id="attackStats" class="stats"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Ostatnie próby</h2>
+    <div id="attackHistory" class="list muted">Brak prób.</div>
+  </div>
+</section>
+
+</main>
+
+<footer>Wojtek's Timer · Wyniki zapisywane lokalnie na urządzeniu</footer><script>
+const $ = id => document.getElementById(id);
+const fmt = ms => (ms / 1000).toFixed(2);
+const STORAGE = 'wojteks-solves-v5';
+
+let solves = JSON.parse(localStorage.getItem(STORAGE) || '[]');
+let running = false;
+let ready = false;
+let startAt = 0;
+let elapsed = 0;
+let raf = null;
+let keyHeld = false;
+let penaltyIndex = null;
+
+const faces = ['R','L','U','D','F','B'];
+const suffixes = ['', "'", '2'];
+const axes = {R:'x',L:'x',U:'y',D:'y',F:'z',B:'z'};
+
+function scramble(){
+  const cube = $('cube').value;
+  const length = cube === '2x2' ? 11 : cube === '4x4' ? 40 : 20;
+  const moves = [];
+  let previousAxis = '';
+  let previousFace = '';
+
+  while(moves.length < length){
+    const face = faces[Math.floor(Math.random()*faces.length)];
+    if(face === previousFace || axes[face] === previousAxis) continue;
+
+    let move = face;
+
+    if(cube === '4x4' && Math.random() < 0.4){
+      move += 'w';
+    }
+
+    move += suffixes[Math.floor(Math.random()*3)];
+    moves.push(move);
+    previousFace = face;
+    previousAxis = axes[face];
+  }
+
+  return moves.join(' ');
 }
+
+function newScramble(){
+  $('scramble').textContent = scramble();
+}
+$('newScramble').onclick = newScramble;
+$('cube').onchange = () => {
+  solves = [];
+  saveSolves();
+  renderSolves();
+  newScramble();
+};
+
+function saveSolves(){
+  localStorage.setItem(STORAGE, JSON.stringify(solves));
+}
+
+function getTimes(){
+  return solves.filter(s => s.penalty !== 'DNF').map(s =>
+    s.ms + (s.penalty === '+2' ? 2000 : 0)
+  );
+}
+
+function average(count){
+  const list = solves.slice(0,count);
+  if(list.length < count) return null;
+  if(list.some(s => s.penalty === 'DNF')) return null;
+
+  const values = list.map(s => s.ms + (s.penalty === '+2' ? 2000 : 0)).sort((a,b)=>a-b);
+
+  if(count === 5 || count === 100){
+    values.shift();
+    values.pop();
+  }
+
+  return values.reduce((a,b)=>a+b,0)/values.length;
+}
+
+function renderSolves(){
+  const times = getTimes();
+
+  $('lastTime').textContent = solves.length
+    ? solves[0].penalty === 'DNF' ? 'DNF' : fmt(solves[0].ms + (solves[0].penalty === '+2' ? 2000 : 0))
+    : '—';
+
+  $('pb').textContent = times.length ? fmt(Math.min(...times)) : '—';
+
+  const a5 = average(5);
+  const a100 = average(100);
+
+  $('ao5').textContent = a5 === null ? '—' : fmt(a5);
+  $('ao100').textContent = a100 === null ? '—' : fmt(a100);
+
+  $('solveHistory').innerHTML = solves.length
+    ? solves.slice(0,100).map((s,i) => {
+        const value = s.penalty === 'DNF'
+          ? 'DNF'
+          : fmt(s.ms + (s.penalty === '+2' ? 2000 : 0)) + (s.penalty === '+2' ? ' (+2)' : '');
+        return `<div>${i+1}. <b>${value}</b></div>`;
+      }).join('')
+    : 'Brak wyników.';
+}
+
+function addSolve(){
+  solves.unshift({ms:elapsed,penalty:'',date:Date.now()});
+  solves = solves.slice(0,500);
+  saveSolves();
+  renderSolves();
+}
+
+function tick(){
+  if(!running) return;
+  elapsed = performance.now() - startAt;
+  $('timer').textContent = fmt(elapsed);
+  raf = requestAnimationFrame(tick);
+}
+
+function startTimer(){
+  running = true;
+  ready = false;
+  elapsed = 0;
+  startAt = performance.now();
+  $('timer').classList.remove('ready');
+  tick();
+}
+
+function stopTimer(){
+  if(!running) return;
+  running = false;
+  cancelAnimationFrame(raf);
+  elapsed = performance.now() - startAt;
+  $('timer').textContent = fmt(elapsed);
+  addSolve();
+}
+
+function resetTimer(){
+  running = false;
+  ready = false;
+  cancelAnimationFrame(raf);
+  elapsed = 0;
+  $('timer').textContent = '0.00';
+  $('timer').classList.remove('ready');
+}
+
+function keyDown(e){
+  if(e.code !== 'Space' || e.repeat) return;
+
+  const active = document.activeElement;
+  if(active && ['INPUT','SELECT','TEXTAREA','BUTTON'].includes(active.tagName)) return;
+
+  e.preventDefault();
+
+  if(keyHeld) return;
+  keyHeld = true;
+
+  if($('attackPage').classList.contains('active')){
+    attackToggle();
+    return;
+  }
+
+  if(running){
+    stopTimer();
+  } else {
+    ready = true;
+    $('timer').classList.add('ready');
+    $('timer').textContent = '0.00';
+  }
+}
+
+function keyUp(e){
+  if(e.code !== 'Space') return;
+  e.preventDefault();
+
+  if(!keyHeld) return;
+  keyHeld = false;
+
+  if($('attackPage').classList.contains('active')) return;
+
+  if(ready && !running){
+    startTimer();
+  }
+}
+
+document.addEventListener('keydown',keyDown,true);
+document.addEventListener('keyup',keyUp,true);
+
+$('manualStart').onclick = () => {
+  if(running) stopTimer();
+  else startTimer();
+};
+
+$('resetTimer').onclick = resetTimer;
+
+$('plusTwo').onclick = () => {
+  if(!solves.length) return;
+  solves[0].penalty = solves[0].penalty === '+2' ? '' : '+2';
+  saveSolves();
+  renderSolves();
+};
+
+$('dnf').onclick = () => {
+  if(!solves.length) return;
+  solves[0].penalty = solves[0].penalty === 'DNF' ? '' : 'DNF';
+  saveSolves();
+  renderSolves();
+};
+
+$('clearHistory').onclick = () => {
+  if(!confirm('Na pewno usunąć całą historię?')) return;
+  solves = [];
+  saveSolves();
+  renderSolves();
+};
+
+/* NAWIGACJA */
+
+document.querySelectorAll('nav button').forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+
+    button.classList.add('active');
+    $(button.dataset.page).classList.add('active');
+  };
+});
+
+/* ALGORYTMY */
+
+const DATA_ROOT = 'https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/';
+const DATA_FILES = {
+  OLL:'cfop-oll.json',
+  PLL:'cfop-pll.json',
+  F2L:'cfop-f2l.json'
+};
+
+let algorithms = {OLL:[],PLL:[],F2L:[]};
+let attackCase = null;
+let attackRunning = false;
+let attackStartAt = 0;
+let attackElapsed = 0;
+let attackRaf = null;
+let attackAttempts = JSON.parse(localStorage.getItem('wojteks-attack-history') || '[]');
+
 function normalize(item,type,i){
-  const name=item.name||item.title||item.case||item.label||`${type} ${item.id||i+1}`;
-  let moves=item.notation||item.algorithm||item.alg||item.moves||item.algo||item.solution||'';
-  if(Array.isArray(moves))moves=moves.join(' ');
-  let image=item.image||item.imageUrl||item.image_url||item.diagram||item.diagramUrl||'';
-  if(image && !/^https?:\/\//i.test(String(image))){
-    image='https://cdn.jsdelivr.net/gh/andyjudson/cfop@main/cfop-app/public/'+String(image).replace(/^\.?\//,'');
-  }
-  return{id:String(item.id||`${type}-${i+1}`),name:String(name),moves:String(moves),group:String(item.group||item.category||''),image:String(image),type,source:'base'};
+  const name = item.name || item.title || item.case || item.label || `${type} ${item.id || i+1}`;
+
+  let moves = item.notation || item.algorithm || item.alg || item.moves || '';
+  if(Array.isArray(moves)) moves = moves.join(' ');
+
+  let setup = item.setup || item.scramble || item.setupMoves || '';
+  if(Array.isArray(setup)) setup = setup.join(' ');
+
+  return {
+    id:String(item.id || `${type}-${i+1}`),
+    name:String(name),
+    moves:String(moves),
+    setup:String(setup),
+    type
+  };
 }
-async function fetchJson(url){
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),15000);
-  try{
-    const response=await fetch(url,{method:'GET',mode:'cors',signal:controller.signal});
-    if(!response.ok)throw new Error('HTTP '+response.status);
-    return await response.json();
-  }finally{clearTimeout(timer)}
-}
-async function fetchCaseFile(type){
-  const file=DATA_FILES[type];
-  const urls=[
-    `https://raw.githubusercontent.com/andyjudson/cfop/main/${DATA_ROOT}${file}`,
-    `https://cdn.jsdelivr.net/gh/andyjudson/cfop@main/${DATA_ROOT}${file}`,
-    `https://raw.githack.com/andyjudson/cfop/main/${DATA_ROOT}${file}`
-  ];
-  const errors=[];
-  for(const url of urls){
-    try{
-      const data=await fetchJson(url);
-      if(!arrFrom(data).length)throw new Error('pusty lub nieprawidłowy JSON');
-      return data;
-    }catch(error){errors.push(new URL(url).hostname+': '+(error.message||'błąd sieci'))}
-  }
-  // Ostatnia próba: GitHub Contents API (odpowiedź zawiera treść pliku w Base64).
-  try{
-    const api=`https://api.github.com/repos/andyjudson/cfop/contents/${DATA_ROOT}${file}?ref=main`;
-    const item=await fetchJson(api);
-    if(!item.content)throw new Error('API nie zwróciło treści pliku');
-    const binary=atob(item.content.replace(/\s/g,''));
-    const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
-    const data=JSON.parse(new TextDecoder().decode(bytes));
-    if(!arrFrom(data).length)throw new Error('pusty lub nieprawidłowy JSON');
-    return data;
-  }catch(error){errors.push('api.github.com: '+(error.message||'błąd API'))}
-  throw new Error(errors.join(' | '));
-}
+
 async function loadAlgorithms(){
-  const status=$('dataStatus');
-  const retry=$('retryData');
-  retry.disabled=true;
-  status.textContent='Pobieranie algorytmów CFOP…';
-  let cache={};
-  try{cache=JSON.parse(localStorage.getItem(DATA_CACHE_KEY)||'{}')}catch{}
-  const failed=[];
-  const details=[];
+  $('learnStatus').textContent = 'Ładowanie algorytmów...';
+
   for(const type of ['OLL','PLL','F2L']){
     try{
-      let raw=cache[type];
-      if(!raw||!arrFrom(raw).length){
-        raw=await fetchCaseFile(type);
-        cache[type]=raw;
-      }
-      const normalized=arrFrom(raw).map((x,i)=>normalize(x,type,i)).filter(x=>x.moves);
-      if(!normalized.length)throw new Error('brak algorytmów z notacją');
-      algorithms[type]=normalized;
+      const response = await fetch(DATA_ROOT + DATA_FILES[type]);
+      if(!response.ok) throw new Error('Błąd pobierania');
+
+      const data = await response.json();
+      const list = Array.isArray(data) ? data : data.cases || data.algorithms || [];
+
+      algorithms[type] = list.map((item,i)=>normalize(item,type,i));
     }catch(error){
-      algorithms[type]=[];
-      failed.push(type);
-      details.push(type+': '+(error.message||'nieznany błąd'));
+      algorithms[type] = [];
     }
   }
-  try{localStorage.setItem(DATA_CACHE_KEY,JSON.stringify(cache))}catch(e){}
-  dataReady=true;
-  const counts={OLL:57,PLL:21,F2L:41};
-  const missing=Object.keys(counts).filter(t=>algorithms[t].length!==counts[t]);
-  if(failed.length){
-    status.textContent='Nie udało się pobrać: '+failed.join(', ')+'. Szczegóły: '+details.join(' || ');
-  }else{
-    status.textContent='Załadowano: '+['F2L','OLL','PLL'].map(t=>`${algorithms[t].length}/${counts[t]} ${t}`).join(' · ')+(missing.length?' — liczba przypadków różni się od oczekiwanej.':' · komplet 119 przypadków.');
-  }
-  retry.disabled=false;
-  renderAlgorithms();renderCustom();
-}
-function allFor(type){return [...algorithms[type],...custom.filter(a=>a.type===type)]}
-function renderAlgorithms(){
- const type=$('algType').value,filter=$('algFilter').value,q=$('algSearch').value.toLowerCase().trim();
- let list=allFor(type).filter(a=>(!q||(a.name+' '+a.moves+' '+a.id).toLowerCase().includes(q))).filter(a=>filter==='all'||(filter==='learned'?!!learned[a.id]:!learned[a.id]));
- $('algCount').textContent=`Widoczne: ${list.length} · nauczone: ${allFor(type).filter(a=>learned[a.id]).length}/${allFor(type).length}`;
- $('algGrid').innerHTML=list.map(a=>`<article class="algcard"><div class="alghead"><span class="algname">${escapeHtml(a.name)}</span><label class="muted"><input class="learned" type="checkbox" data-learn="${escapeHtml(a.id)}" ${learned[a.id]?'checked':''}> Nauczone</label></div>${a.image?`<img class="case-diagram" src="${escapeHtml(a.image)}" alt="Schemat przypadku ${escapeHtml(a.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'case-diagram',textContent:'Brak schematu dla tego przypadku'}))">`:`<div class="case-diagram" style="display:flex;align-items:center;justify-content:center;color:#555;font-size:13px">Schemat niedostępny w źródle</div>`}<div class="algmoves">${escapeHtml(a.moves)}</div><div class="algmeta">${escapeHtml(a.group||a.type)} · ${escapeHtml(a.id)}</div><div class="row"><button data-copy="${escapeHtml(a.moves)}">Kopiuj algorytm</button>${a.source==='custom'?`<button data-delete="${escapeHtml(a.id)}">Usuń</button>`:''}</div></article>`).join('')||'<p class="muted">Brak pasujących przypadków.</p>';
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('algType').onchange=renderAlgorithms;$('algFilter').onchange=renderAlgorithms;$('algSearch').oninput=renderAlgorithms;
-$('algGrid').addEventListener('change',e=>{if(e.target.dataset.learn){learned[e.target.dataset.learn]=e.target.checked;localStorage.setItem('wojteks-learned',JSON.stringify(learned));renderAlgorithms()}});
-$('algGrid').addEventListener('click',e=>{let c=e.target.dataset.copy,d=e.target.dataset.delete;if(c){navigator.clipboard?.writeText(c);e.target.textContent='Skopiowano';setTimeout(()=>e.target.textContent='Kopiuj algorytm',900)}if(d){custom=custom.filter(a=>a.id!==d);saveCustom();renderAlgorithms();renderCustom()}});
-function saveCustom(){localStorage.setItem('wojteks-custom-algs',JSON.stringify(custom))}
-$('addCustom').onclick=()=>{let type=$('customType').value,name=$('customName').value.trim(),moves=$('customMoves').value.trim();if(!name||!moves){alert('Wpisz nazwę i algorytm.');return}custom.push({id:'custom-'+Date.now(),type,name,moves,group:'Własny',source:'custom'});saveCustom();$('customName').value='';$('customMoves').value='';renderAlgorithms();renderCustom()};
-function renderCustom(){$('customList').textContent=custom.length?`Dodane własne algorytmy: ${custom.length} (zapisane na tym urządzeniu).`:'Nie dodano jeszcze własnych algorytmów.'}
 
-// Time Attack
-let attackCase=null,attackRunning=false,attackStartAt=0,attackElapsed=0,attackRaf=null,attackAttempts=JSON.parse(localStorage.getItem('wojteks-attack-history')||'[]');
-function invertAlg(alg){let tokens=alg.trim().split(/\s+/).filter(Boolean).reverse();return tokens.map(t=>{if(t.endsWith('2'))return t;if(t.endsWith("'"))return t.slice(0,-1);return t+"'"}).join(' ')}
-function drawCase(){let type=$('attackType').value,list=allFor(type);if(!list.length){$('attackName').textContent='Brak danych — sprawdź, czy baza algorytmów się załadowała.';return}attackCase=list[Math.floor(Math.random()*list.length)];$('attackName').textContent=attackCase.name+' · '+type;$('attackScramble').textContent=invertAlg(attackCase.moves)||'Brak algorytmu';$('attackAlgorithm').hidden=true;$('attackAlgorithm').textContent='Algorytm: '+attackCase.moves;$('attackTime').textContent='0.00';$('attackHint').textContent='Wykonaj przypadek na kostce, a następnie zatrzymaj pomiar.';attackElapsed=0}
-function attackDraw(){if(!attackRunning)return;attackElapsed=performance.now()-attackStartAt;$('attackTime').textContent=fmt(attackElapsed);attackRaf=requestAnimationFrame(attackDraw)}
-function attackToggle(){if(!attackCase){drawCase();if(!attackCase)return}if(!attackRunning){attackRunning=true;attackStartAt=performance.now();attackDraw();$('attackHint').textContent='Mierzenie… naciśnij Spację, aby zatrzymać.'}else{attackRunning=false;cancelAnimationFrame(attackRaf);attackElapsed=performance.now()-attackStartAt;$('attackTime').textContent=fmt(attackElapsed);attackAttempts.unshift({name:attackCase.name,type:attackCase.type,ms:attackElapsed});attackAttempts=attackAttempts.slice(0,12);localStorage.setItem('wojteks-attack-history',JSON.stringify(attackAttempts));renderAttackHistory();$('attackHint').textContent='Wynik zapisany. Wylosuj kolejny przypadek.'}}
-function renderAttackHistory(){$('attackHistory').innerHTML=attackAttempts.length?attackAttempts.map((a,i)=>`${i+1}. ${escapeHtml(a.type)} ${escapeHtml(a.name)} — <b>${fmt(a.ms)}</b>`).join('<br>'):'Brak prób.'}
-$('drawCase').onclick=drawCase;$('showAlg').onclick=()=>{$('attackAlgorithm').hidden=!$('attackAlgorithm').hidden};$('attackStart').onclick=attackToggle;$('attackReset').onclick=()=>{attackRunning=false;cancelAnimationFrame(attackRaf);attackElapsed=0;$('attackTime').textContent='0.00';$('attackHint').textContent='Pomiar zresetowany.'};$('attackType').onchange=()=>{attackCase=null;drawCase()};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('visible',p.id===b.dataset.page));if(b.dataset.page==='attackPage'&&!attackCase&&dataReady)drawCase()});
-$('retryData').onclick=()=>{localStorage.removeItem('wojteks-alg-cache-v4');algorithms={OLL:[],PLL:[],F2L:[]};$('dataStatus').textContent='Ponowne pobieranie danych…';loadAlgorithms()};renderAttackHistory();loadAlgorithms();
-</script></body></html>
+  const total = algorithms.OLL.length + algorithms.PLL.length + algorithms.F2L.length;
+
+  $('learnStatus').textContent = total
+    ? `Załadowano ${total} algorytmów.`
+    : 'Nie udało się załadować bazy. Sprawdź połączenie z internetem.';
+
+  renderCases();
+}
+
+function allFor(type){
+  return algorithms[type] || [];
+}
+
+function renderCases(){
+  const type = $('learnType').value;
+  const search = $('caseSearch').value.toLowerCase();
+
+  const list = allFor(type).filter(item =>
+    item.name.toLowerCase().includes(search) ||
+    item.moves.toLowerCase().includes(search)
+  );
+
+  $('caseList').innerHTML = list.length
+    ? list.map(item => `
+      <div class="case-card">
+        <h3>${escapeHtml(item.name)}</h3>
+        <p>${escapeHtml(item.moves)}</p>
+        <button onclick="copyText('${escapeAttr(item.moves)}')">Kopiuj algorytm</button>
+        <button onclick="markLearned('${escapeAttr(item.id)}')">Oznacz jako nauczony</button>
+        <p class="muted">${item.setup ? 'Dostępne dane setup.' : 'Brak zweryfikowanego scrambla setup.'}</p>
+      </div>
+    `).join('')
+    : '<p class="muted">Brak pasujących przypadków.</p>';
+}
+
+function escapeHtml(text){
+  return String(text).replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function escapeAttr(text){
+  return String(text).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+}
+
+function copyText(text){
+  navigator.clipboard.writeText(text).catch(()=>{});
+}
+
+let learned = JSON.parse(localStorage.getItem('wojteks-learned') || '{}');
+
+function markLearned(id){
+  learned[id] = !learned[id];
+  localStorage.setItem('wojteks-learned',JSON.stringify(learned));
+  renderCases();
+}
+
+$('learnType').onchange = renderCases;
+$('caseSearch').oninput = renderCases;
+
+/* TIME ATTACK */
+
+function drawCase(){
+  const type = $('attackType').value;
+  const list = allFor(type);
+
+  if(!list.length){
+    attackCase = null;
+    $('attackName').textContent = 'Brak danych dla tej kategorii.';
+    $('attackScramble').textContent = '—';
+    return;
+  }
+
+  attackCase = list[Math.floor(Math.random()*list.length)];
+
+  $('attackName').textContent = attackCase.name + ' · ' + type;
+  $('attackScramble').textContent = attackCase.setup || 'Brak zweryfikowanego scrambla dla tego przypadku.';
+  $('attackAlgorithm').textContent = 'Algorytm: ' + attackCase.moves;
+  $('attackAlgorithm').hidden = true;
+  $('attackTime').textContent = '0.00';
+  $('attackHint').textContent = 'Wykonaj przypadek, a następnie zatrzymaj pomiar.';
+  attackElapsed = 0;
+
+  renderAttackStats();
+}
+
+function attackTick(){
+  if(!attackRunning) return;
+  attackElapsed = performance.now()-attackStartAt;
+  $('attackTime').textContent = fmt(attackElapsed);
+  attackRaf = requestAnimationFrame(attackTick);
+}
+
+function attackToggle(){
+  if(!attackRunning){
+    if(!attackCase) drawCase();
+    if(!attackCase) return;
+
+    attackRunning = true;
+    attackStartAt = performance.now();
+    attackTick();
+    $('attackHint').textContent = 'Pomiar trwa — naciśnij Spację, aby zatrzymać.';
+  }else{
+    attackRunning = false;
+    cancelAnimationFrame(attackRaf);
+
+    attackElapsed = performance.now()-attackStartAt;
+    $('attackTime').textContent = fmt(attackElapsed);
+
+    attackAttempts.unshift({
+      name:attackCase.name,
+      type:attackCase.type,
+      ms:attackElapsed,
+      date:Date.now()
+    });
+
+    attackAttempts = attackAttempts.slice(0,500);
+    localStorage.setItem('wojteks-attack-history',JSON.stringify(attackAttempts));
+
+    renderAttackHistory();
+    renderAttackStats();
+
+    $('attackHint').textContent = 'Wynik zapisany. Wylosuj kolejny przypadek.';
+  }
+}
+
+function averageOfFive(results){
+  if(results.length < 5) return null;
+
+  const values = results.slice(0,5).map(x=>x.ms).sort((a,b)=>a-b);
+  return (values[1]+values[2]+values[3])/3;
+}
+
+function renderAttackStats(){
+  const type = $('attackType').value;
+  const results = attackAttempts.filter(x=>x.type===type);
+  const pb = results.length ? Math.min(...results.map(x=>x.ms)) : null;
+  const ao5 = averageOfFive(results);
+
+  $('attackStats').innerHTML = `
+    <div class="stat">PB<strong>${pb===null?'—':fmt(pb)}</strong></div>
+    <div class="stat">Ao5<strong>${ao5===null?'—':fmt(ao5)}</strong></div>
+    <div class="stat">Próby<strong>${results.length}</strong></div>
+  `;
+}
+
+function renderAttackHistory(){
+  $('attackHistory').innerHTML = attackAttempts.length
+    ? attackAttempts.slice(0,20).map((a,i)=>
+      `<div>${i+1}. ${escapeHtml(a.type)} ${escapeHtml(a.name)} — <b>${fmt(a.ms)}</b></div>`
+    ).join('')
+    : 'Brak prób.';
+}
+
+async function copyAttackScramble(){
+  if(!attackCase || !attackCase.setup){
+    $('attackHint').textContent = 'Brak zweryfikowanego scrambla do skopiowania.';
+    return;
+  }
+
+  try{
+    await navigator.clipboard.writeText(attackCase.setup);
+    $('attackHint').textContent = 'Scramble skopiowany!';
+  }catch(e){
+    $('attackHint').textContent = 'Nie udało się skopiować.';
+  }
+}
+
+$('drawCase').onclick = drawCase;
+$('showAlg').onclick = () => {
+  $('attackAlgorithm').hidden = !$('attackAlgorithm').hidden;
+};
+$('attackStart').onclick = attackToggle;
+$('copyAttackScramble').onclick = copyAttackScramble;
+
+$('attackReset').onclick = () => {
+  attackRunning = false;
+  cancelAnimationFrame(attackRaf);
+  attackElapsed = 0;
+  $('attackTime').textContent = '0.00';
+  $('attackHint').textContent = 'Pomiar zresetowany.';
+};
+
+$('attackType').onchange = () => {
+  attackCase = null;
+  drawCase();
+  renderAttackStats();
+  renderAttackHistory();
+};
+
+/* START */
+
+newScramble();
+renderSolves();
+renderAttackHistory();
+renderAttackStats();
+loadAlgorithms();
+</script>
+
+</body>
+</html>
 
