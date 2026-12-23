@@ -1,121 +1,100 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Wojtek's Timer</title>
 <style>
 :root{--bg:#101010;--panel:#191919;--panel2:#222;--orange:#ff8a00;--muted:#9a9a9a;--green:#57df83;--red:#ff5555}
 *{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:radial-gradient(ellipse at top,#252019 0,#101010 55%);color:#f5f5f5;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
-header{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,48px);border-bottom:1px solid #30271f}
-.logo{font-weight:900;letter-spacing:1.5px;font-size:clamp(20px,3vw,28px)}.logo span{color:var(--orange)}
-.wrap{max-width:1100px;margin:28px auto;padding:0 16px}.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-select,button{background:var(--panel2);color:#fff;border:1px solid #3b3b3b;border-radius:10px;padding:11px 14px;font-size:14px}
-select:focus,button:focus{outline:2px solid var(--orange)}button{cursor:pointer}button:hover{border-color:var(--orange)}.active{background:var(--orange);color:#111;border-color:var(--orange);font-weight:800}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,48px);border-bottom:1px solid #30271f}.logo{font-weight:900;letter-spacing:1.5px;font-size:clamp(20px,3vw,28px)}.logo span{color:var(--orange)}
+.wrap{max-width:1100px;margin:28px auto;padding:0 16px}.top,.row,.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input,button{background:var(--panel2);color:#fff;border:1px solid #3b3b3b;border-radius:10px;padding:11px 14px;font-size:14px}input{min-width:0}select:focus,button:focus,input:focus{outline:2px solid var(--orange)}button{cursor:pointer}button:hover{border-color:var(--orange)}.active{background:var(--orange);color:#111;border-color:var(--orange);font-weight:800}
+.tabs{margin:18px 0}.tabs button{flex:1;min-width:130px}.page{display:none}.page.visible{display:block}
 .scramble{margin:18px 0 12px;background:#171717;border:1px solid #302a24;border-radius:14px;padding:18px;text-align:center;min-height:82px;font-size:clamp(16px,2.4vw,22px);line-height:1.7;letter-spacing:1px;color:#f0e5d8}
 .timerbox{background:linear-gradient(145deg,#191919,#141414);border:1px solid #302a24;border-radius:20px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:border-color .12s}
-.timerbox.ready{border-color:var(--green)}.timerbox.running{border-color:var(--orange)}
-#time{font-size:clamp(76px,15vw,150px);font-weight:800;letter-spacing:-5px;font-variant-numeric:tabular-nums;color:#fff}
-#hint{color:var(--muted);font-size:14px;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-.stat,.section{background:var(--panel);border:1px solid #303030;border-radius:14px;padding:14px}.stat small{color:var(--muted);display:block;margin-bottom:7px}.stat strong{font-size:22px;font-variant-numeric:tabular-nums}
-.bottom{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.section h3{margin:0 0 12px;font-size:16px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}
+.timerbox.ready{border-color:var(--green)}.timerbox.running{border-color:var(--orange)}#time{font-size:clamp(76px,15vw,150px);font-weight:800;letter-spacing:-5px;font-variant-numeric:tabular-nums;color:#fff}#hint{color:var(--muted);font-size:14px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.stat,.section,.algcard{background:var(--panel);border:1px solid #303030;border-radius:14px;padding:14px}.stat small{color:var(--muted);display:block;margin-bottom:7px}.stat strong{font-size:22px;font-variant-numeric:tabular-nums}.bottom{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.section h3{margin:0 0 12px;font-size:16px}.muted{color:var(--muted);font-size:13px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #303030;font-size:14px}th{color:var(--muted);font-weight:500}.result{cursor:pointer}.result:hover{color:var(--orange)}.bad{color:var(--red)}.good{color:var(--green)}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.bottom{grid-template-columns:1fr}.timerbox{min-height:250px}#time{letter-spacing:-3px}}
-</style>
-</head>
+.algtools{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin-bottom:14px}.alggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.algcard{display:flex;flex-direction:column;gap:9px}.case-diagram{display:block;width:100%;height:118px;object-fit:contain;background:#f4f4f4;border-radius:9px;padding:7px}.alghead{display:flex;justify-content:space-between;gap:8px;align-items:center}.algname{font-weight:800;color:var(--orange)}.algmoves{font-size:17px;line-height:1.6;overflow-wrap:anywhere}.algmeta{color:var(--muted);font-size:12px}.algcard button{align-self:flex-start}.learned{accent-color:var(--orange)}.notice{padding:12px;border:1px solid #59401f;border-radius:10px;background:#21190f;color:#f0d7b6;margin:10px 0;font-size:13px}
+.attackbox{background:var(--panel);border:1px solid #303030;border-radius:16px;padding:20px;margin-top:14px}.attacktime{font-size:clamp(60px,12vw,110px);font-weight:800;text-align:center;font-variant-numeric:tabular-nums}.attackalg{font-size:19px;line-height:1.7;overflow-wrap:anywhere;color:var(--green)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.bottom{grid-template-columns:1fr}.timerbox{min-height:250px}#time{letter-spacing:-3px}.algtools{grid-template-columns:1fr}.alggrid{grid-template-columns:1fr}}
+</style></head>
 <body>
 <header><div class="logo">WOJTEK'S <span>TIMER</span></div><div class="muted">SPEEDCUBING TIMER</div></header>
 <main class="wrap">
- <div class="top">
-  <label for="cube" class="muted">KOSTKA</label>
-  <select id="cube"><option value="3x3">3×3×3</option><option value="2x2">2×2×2</option><option value="4x4">4×4×4</option></select>
-  <button id="newScramble">Nowy scramble</button>
-  <span class="muted" id="solveCount">0 ułożeń</span>
- </div>
+<nav class="tabs"><button class="active" data-page="timerPage">TIMER</button><button data-page="learnPage">NAUKA ALGORYTMÓW</button><button data-page="attackPage">TIME ATTACK</button></nav>
+<section id="timerPage" class="page visible">
+ <div class="top"><label for="cube" class="muted">KOSTKA</label><select id="cube"><option value="3x3">3×3×3</option><option value="2x2">2×2×2</option><option value="4x4">4×4×4</option></select><button id="newScramble">Nowy scramble</button><span class="muted" id="solveCount">0 ułożeń</span></div>
  <div class="scramble" id="scramble">Ładowanie scramble…</div>
- <div class="timerbox" id="timerbox" tabindex="0" role="button" aria-label="Timer. Spacja rozpoczyna i zatrzymuje pomiar">
-  <div id="time">0.00</div><div id="hint">PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START</div>
+ <div class="timerbox" id="timerbox" tabindex="0" role="button" aria-label="Timer. Spacja rozpoczyna i zatrzymuje pomiar"><div id="time">0.00</div><div id="hint">PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START</div></div>
+ <div class="stats"><div class="stat"><small>AO5</small><strong id="ao5">—</strong></div><div class="stat"><small>AO100</small><strong id="ao100">—</strong></div><div class="stat"><small>PB SINGLE</small><strong id="pb">—</strong></div><div class="stat"><small>OSTATNIE</small><strong id="last">—</strong></div></div>
+ <div class="bottom"><section class="section"><h3>Historia ułożeń</h3><div class="row" style="margin-bottom:10px"><button id="plus2">Dodaj +2</button><button id="dnf">Oznacz DNF</button><button id="undo">Cofnij</button><button id="clear">Wyczyść</button></div><table><thead><tr><th>#</th><th>Czas</th><th>Scramble</th></tr></thead><tbody id="history"><tr><td colspan="3" class="muted">Brak wyników</td></tr></tbody></table></section>
+ <section class="section"><h3>Statystyki</h3><p class="muted">Ao5: średnia z 5 wyników po odrzuceniu najlepszego i najgorszego.</p><p class="muted">Ao100: średnia ze 100 wyników po odrzuceniu 5 najlepszych i 5 najgorszych.</p><p class="muted">Kliknij wynik na liście, aby przełączyć karę: OK → +2 → DNF.</p><p class="muted">Skróty: przytrzymaj SPACJĘ i puść, aby wystartować; SPACJA podczas pomiaru zatrzymuje.</p></section></div>
+</section>
+<section id="learnPage" class="page">
+ <div class="section"><h2 style="margin-top:0">Pełna baza CFOP</h2><p class="muted">119 standardowych przypadków: 41 F2L, 57 OLL i 21 PLL. Algorytmy i opisy są pobierane z publicznej bazy CFOP przy pierwszym wejściu (wymagane połączenie z internetem).</p>
+ <div class="algtools"><select id="algType"><option value="OLL">OLL — 57 przypadków</option><option value="PLL">PLL — 21 przypadków</option><option value="F2L">F2L — 41 przypadków</option></select><select id="algFilter"><option value="all">Wszystkie</option><option value="todo">Do nauki</option><option value="learned">Nauczone</option></select><input id="algSearch" placeholder="Szukaj numeru, nazwy lub ruchów…"></div>
+ <div id="dataStatus" class="notice">Pobieranie pełnych zestawów algorytmów…</div><div class="muted" id="algCount"></div><div class="alggrid" id="algGrid"></div>
+ <div style="margin-top:18px"><h3>Dodaj własny algorytm</h3><div class="row"><select id="customType"><option>OLL</option><option>PLL</option><option>F2L</option></select><input id="customName" placeholder="Nazwa przypadku"><input id="customMoves" style="flex:1" placeholder="Algorytm, np. R U R' U'"><button id="addCustom">Dodaj</button></div><div id="customList" class="muted" style="margin-top:10px"></div></div>
  </div>
- <div class="stats">
-  <div class="stat"><small>AO5</small><strong id="ao5">—</strong></div>
-  <div class="stat"><small>AO100</small><strong id="ao100">—</strong></div>
-  <div class="stat"><small>PB SINGLE</small><strong id="pb">—</strong></div>
-  <div class="stat"><small>OSTATNIE</small><strong id="last">—</strong></div>
- </div>
- <div class="bottom">
-  <section class="section"><h3>Historia ułożeń</h3><div class="row" style="margin-bottom:10px"><button id="plus2">Dodaj +2</button><button id="dnf">Oznacz DNF</button><button id="undo">Cofnij</button><button id="clear">Wyczyść</button></div>
-   <table><thead><tr><th>#</th><th>Czas</th><th>Scramble</th></tr></thead><tbody id="history"><tr><td colspan="3" class="muted">Brak wyników</td></tr></tbody></table>
-  </section>
-  <section class="section"><h3>Statystyki</h3><p class="muted">Ao5: średnia z 5 wyników po odrzuceniu najlepszego i najgorszego.</p><p class="muted">Ao100: średnia ze 100 wyników po odrzuceniu 5 najlepszych i 5 najgorszych.</p><p class="muted">Kliknij wynik na liście, aby przełączyć karę: OK → +2 → DNF.</p><p class="muted">Skróty: przytrzymaj SPACJĘ i puść, aby wystartować; SPACJA podczas pomiaru zatrzymuje.</p></section>
- </div>
+</section>
+<section id="attackPage" class="page">
+ <div class="section"><h2 style="margin-top:0">Time Attack</h2><p class="muted">Wybierz kategorię, wylosuj przypadek i wykonaj algorytm na kostce. Scramble treningowy jest odwrotnością algorytmu, a nie oficjalnym scramble WCA.</p><div class="row"><select id="attackType"><option value="PLL">PLL</option><option value="OLL">OLL</option><option value="F2L">F2L</option></select><button id="drawCase" class="active">Losuj przypadek</button><button id="showAlg">Pokaż algorytm</button></div><div class="attackbox"><div class="muted" id="attackName">Wylosuj przypadek, aby zacząć</div><div class="scramble" id="attackScramble">—</div><div class="attacktime" id="attackTime">0.00</div><div class="row" style="justify-content:center"><button id="attackStart" class="active">Start / Stop (Spacja)</button><button id="attackReset">Reset</button></div><p id="attackAlgorithm" class="attackalg" hidden></p><p class="muted" id="attackHint">Spacja lub przycisk rozpoczyna i zatrzymuje pomiar.</p></div><h3>Ostatnie próby</h3><div id="attackHistory" class="muted">Brak prób.</div></div>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let solves=JSON.parse(localStorage.getItem('cstimer-solves')||'[]'), currentScramble='', startedAt=0, elapsed=0, running=false, holding=false, raf=null;
-const faces=['R','L','U','D','F','B'], suffix=["","'","2"];
-function scramble(){
- const cube=$('cube').value, len=cube==='2x2'?11:cube==='4x4'?40:20, moves=[];
- let prev='', prevAxis='';
- const axis={R:'x',L:'x',U:'y',D:'y',F:'z',B:'z'};
- while(moves.length<len){
-  const f=faces[Math.floor(Math.random()*faces.length)];
-  if(f===prev || axis[f]===prevAxis) continue;
-  let prefix='';
-  if(cube==='4x4' && Math.random()<.42) prefix=Math.random()<.5?'w':'2';
-  moves.push(prefix+f+suffix[Math.floor(Math.random()*3)]);
-  prev=f;prevAxis=axis[f];
- }
- return moves.join(' ');
-}
-function newScramble(){currentScramble=scramble();$('scramble').textContent=currentScramble;}
-function fmt(ms){if(ms==null)return'—';let s=ms/1000;let m=Math.floor(s/60);let sec=(s%60).toFixed(2).padStart(5,'0');return m?`${m}:${sec}`:sec;}
+let solves=JSON.parse(localStorage.getItem('cstimer-solves')||'[]'),currentScramble='',startedAt=0,elapsed=0,running=false,holding=false,raf=null;
+const faces=['R','L','U','D','F','B'],suffix=["","'","2"];
+function scramble(){const cube=$('cube').value,len=cube==='2x2'?11:cube==='4x4'?40:20,moves=[];let prev='',prevAxis='';const axis={R:'x',L:'x',U:'y',D:'y',F:'z',B:'z'};while(moves.length<len){const f=faces[Math.floor(Math.random()*6)];if(f===prev||axis[f]===prevAxis)continue;let prefix='';if(cube==='4x4'&&Math.random()<.42)prefix=Math.random()<.5?'w':'2';moves.push(prefix+f+suffix[Math.floor(Math.random()*3)]);prev=f;prevAxis=axis[f];}return moves.join(' ')}
+function newScramble(){currentScramble=scramble();$('scramble').textContent=currentScramble}
+function fmt(ms){if(ms==null)return'—';let s=ms/1000,m=Math.floor(s/60),sec=(s%60).toFixed(2).padStart(5,'0');return m?`${m}:${sec}`:sec}
 function value(s){return s.penalty==='DNF'?Infinity:s.ms+(s.penalty==='+2'?2000:0)}
-function avg(arr,n){
- if(arr.length<n)return null;
- let vals=arr.slice(-n).map(value).sort((a,b)=>a-b);
- if(n===5){if(!Number.isFinite(vals[0])||!Number.isFinite(vals[vals.length-1]))return 'DNF';vals=vals.slice(1,-1);}
- else {if(vals.slice(-5).some(v=>!Number.isFinite(v)))return 'DNF';vals=vals.slice(5,-5);}
- return fmt(vals.reduce((a,b)=>a+b,0)/vals.length);
-}
-function updateStats(){
- localStorage.setItem('cstimer-solves',JSON.stringify(solves));
- $('ao5').textContent=avg(solves,5)??'—';$('ao100').textContent=avg(solves,100)??'—';
- const valid=solves.filter(s=>Number.isFinite(value(s)));
- $('pb').textContent=valid.length?fmt(Math.min(...valid.map(value))):'—';
- $('last').textContent=solves.length?(solves.at(-1).penalty==='DNF'?'DNF':fmt(value(solves.at(-1)))):'—';
- $('solveCount').textContent=`${solves.length} ułożeń`;
- $('history').innerHTML=solves.length?solves.slice().reverse().map((s,i)=>`<tr><td>${solves.length-i}</td><td class="result ${s.penalty==='DNF'?'bad':''}" data-id="${s.id}">${s.penalty==='DNF'?'DNF':fmt(value(s))}</td><td class="muted">${s.scramble.slice(0,34)}${s.scramble.length>34?'…':''}</td></tr>`).join(''):'<tr><td colspan="3" class="muted">Brak wyników</td></tr>';
-}
-function draw(){if(!running)return;elapsed=performance.now()-startedAt;$('time').textContent=fmt(elapsed);raf=requestAnimationFrame(draw);}
-function start(){if(running)return;running=true;holding=false;elapsed=0;startedAt=performance.now();$('timerbox').classList.remove('ready');$('timerbox').classList.add('running');$('time').style.color='';$('hint').textContent='MIERZENIE…';draw();}
-function stop(){if(!running)return;running=false;cancelAnimationFrame(raf);elapsed=performance.now()-startedAt;solves.push({id:Date.now()+Math.random(),ms:elapsed,penalty:'',scramble:currentScramble});$('time').textContent=fmt(elapsed);$('timerbox').classList.remove('running','ready');$('hint').textContent='PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START';newScramble();updateStats();}
-function prepare(){if(running||holding)return;holding=true;$('timerbox').classList.add('ready');$('time').style.color='var(--green)';$('hint').textContent='PUŚĆ SPACJĘ, ABY STARTOWAĆ';}
-function cancelPrepare(){if(!holding)return;holding=false;$('timerbox').classList.remove('ready');$('time').style.color='';$('hint').textContent='PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START';}
-function onSpaceDown(e){
- if(e.code!=='Space')return;
- // Zablokuj domyślne przewijanie strony ZAWSZE, także przy powtarzanych zdarzeniach keydown.
- e.preventDefault();
- if(e.repeat)return;
- if(running){stop();return;}
- prepare();
-}
-function onSpaceUp(e){
- if(e.code!=='Space')return;
- e.preventDefault();
- if(holding){cancelPrepare();start();}
-}
-// Capture=true przechwytuje spację zanim przeglądarka lub element strony ją obsłuży.
-document.addEventListener('keydown',onSpaceDown,true);
-document.addEventListener('keyup',onSpaceUp,true);
-window.addEventListener('blur',cancelPrepare);
-$('timerbox').addEventListener('click',()=>{if(running)stop();else start();});
-$('newScramble').onclick=newScramble;$('cube').onchange=newScramble;
-$('plus2').onclick=()=>{if(solves.length){let s=solves.at(-1);s.penalty=s.penalty==='+2'?'':s.penalty==='DNF'?'DNF':'+2';updateStats();}};
-$('dnf').onclick=()=>{if(solves.length){let s=solves.at(-1);s.penalty=s.penalty==='DNF'?'':'DNF';updateStats();}};
-$('undo').onclick=()=>{solves.pop();updateStats();};
-$('clear').onclick=()=>{if(confirm('Usunąć całą historię ułożeń?')){solves=[];updateStats();}};
-$('history').onclick=e=>{let cell=e.target.closest('[data-id]');if(!cell)return;let s=solves.find(x=>String(x.id)===cell.dataset.id);if(!s)return;s.penalty=s.penalty===''?'+2':s.penalty==='+2'?'DNF':'';updateStats();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!running)cancelPrepare();});
+function avg(arr,n){if(arr.length<n)return null;let vals=arr.slice(-n).map(value).sort((a,b)=>a-b);if(n===5){if(!Number.isFinite(vals[0])||!Number.isFinite(vals.at(-1)))return'DNF';vals=vals.slice(1,-1)}else{if(vals.slice(-5).some(v=>!Number.isFinite(v)))return'DNF';vals=vals.slice(5,-5)}return fmt(vals.reduce((a,b)=>a+b,0)/vals.length)}
+function updateStats(){localStorage.setItem('cstimer-solves',JSON.stringify(solves));$('ao5').textContent=avg(solves,5)??'—';$('ao100').textContent=avg(solves,100)??'—';const valid=solves.filter(s=>Number.isFinite(value(s)));$('pb').textContent=valid.length?fmt(Math.min(...valid.map(value))):'—';$('last').textContent=solves.length?(solves.at(-1).penalty==='DNF'?'DNF':fmt(value(solves.at(-1)))):'—';$('solveCount').textContent=`${solves.length} ułożeń`;$('history').innerHTML=solves.length?solves.slice().reverse().map((s,i)=>`<tr><td>${solves.length-i}</td><td class="result ${s.penalty==='DNF'?'bad':''}" data-id="${s.id}">${s.penalty==='DNF'?'DNF':fmt(value(s))}</td><td class="muted">${String(s.scramble||'').slice(0,34)}${(s.scramble||'').length>34?'…':''}</td></tr>`).join(''):'<tr><td colspan="3" class="muted">Brak wyników</td></tr>'}
+function draw(){if(!running)return;elapsed=performance.now()-startedAt;$('time').textContent=fmt(elapsed);raf=requestAnimationFrame(draw)}
+function start(){if(running)return;running=true;holding=false;elapsed=0;startedAt=performance.now();$('timerbox').classList.remove('ready');$('timerbox').classList.add('running');$('time').style.color='';$('hint').textContent='MIERZENIE…';draw()}
+function stop(){if(!running)return;running=false;cancelAnimationFrame(raf);elapsed=performance.now()-startedAt;solves.push({id:Date.now()+Math.random(),ms:elapsed,penalty:'',scramble:currentScramble});$('time').textContent=fmt(elapsed);$('timerbox').classList.remove('running','ready');$('hint').textContent='PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START';newScramble();updateStats()}
+function prepare(){if(running||holding)return;holding=true;$('timerbox').classList.add('ready');$('time').style.color='var(--green)';$('hint').textContent='PUŚĆ SPACJĘ, ABY STARTOWAĆ'}
+function cancelPrepare(){if(!holding)return;holding=false;$('timerbox').classList.remove('ready');$('time').style.color='';$('hint').textContent='PRZYTRZYMAJ SPACJĘ, ABY PRZYGOTOWAĆ START'}
+function onSpaceDown(e){if(e.code!=='Space')return;e.preventDefault();if(e.repeat)return;if($('attackPage').classList.contains('visible')){attackToggle();return}if(running){stop();return}prepare()}
+function onSpaceUp(e){if(e.code!=='Space')return;e.preventDefault();if(holding){cancelPrepare();start()}}
+document.addEventListener('keydown',onSpaceDown,true);document.addEventListener('keyup',onSpaceUp,true);window.addEventListener('blur',cancelPrepare);
+$('timerbox').addEventListener('click',()=>{if(running)stop();else start()});$('newScramble').onclick=newScramble;$('cube').onchange=newScramble;
+$('plus2').onclick=()=>{if(solves.length){let s=solves.at(-1);s.penalty=s.penalty==='+2'?'':s.penalty==='DNF'?'DNF':'+2';updateStats()}};
+$('dnf').onclick=()=>{if(solves.length){let s=solves.at(-1);s.penalty=s.penalty==='DNF'?'':'DNF';updateStats()}};
+$('undo').onclick=()=>{solves.pop();updateStats()};$('clear').onclick=()=>{if(confirm('Usunąć całą historię ułożeń?')){solves=[];updateStats()}};
+$('history').onclick=e=>{let cell=e.target.closest('[data-id]');if(!cell)return;let s=solves.find(x=>String(x.id)===cell.dataset.id);if(!s)return;s.penalty=s.penalty===''?'+2':s.penalty==='+2'?'DNF':'';updateStats()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!running)cancelPrepare()});
 newScramble();updateStats();
-</script>
-</body></html>
+
+// Algorytmy: pełne listy pobierane z otwartej bazy CFOP. Cache lokalny pozwala później używać ich offline.
+const DATA_URLS=['https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/','https://cdn.jsdelivr.net/gh/andyjudson/cfop@main/cfop-app/public/data/'];
+const dataFiles={OLL:'cfop-oll.json',PLL:'cfop-pll.json',F2L:'cfop-f2l.json'};
+let algorithms={OLL:[],PLL:[],F2L:[]},dataReady=false;
+let learned=JSON.parse(localStorage.getItem('wojteks-learned')||'{}');
+let custom=JSON.parse(localStorage.getItem('wojteks-custom-algs')||'[]');
+function arrFrom(raw){if(Array.isArray(raw))return raw;if(raw&&Array.isArray(raw.algorithms))return raw.algorithms;if(raw&&Array.isArray(raw.cases))return raw.cases;return []}
+function normalize(item,type,i){let name=item.name||item.title||item.case||`${type} ${item.id||i+1}`;let moves=item.notation||item.algorithm||item.alg||item.moves||item.algo||'';if(Array.isArray(moves))moves=moves.join(' ');let imageUrl=item.image?('https://cdn.jsdelivr.net/gh/andyjudson/cfop@main/cfop-app/public/'+String(item.image).replace(/^\.\//,'')):'';return{id:String(item.id||`${type}-${i+1}`),name:String(name),moves:String(moves),group:String(item.group||item.category||''),image:imageUrl,type,source:'base'}}
+async function loadAlgorithms(){let cache={};try{cache=JSON.parse(localStorage.getItem('wojteks-alg-cache-v2')||'{}')}catch{};let failed=[];for(const type of ['OLL','PLL','F2L']){try{let raw=cache[type];if(!raw||!arrFrom(raw).length){let lastError=null;for(const base of DATA_URLS){try{const res=await fetch(base+dataFiles[type],{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const candidate=await res.json();if(!Array.isArray(candidate)||!candidate.length)throw Error('Nieprawidłowy format danych');raw=candidate;break}catch(err){lastError=err}}if(!raw||!arrFrom(raw).length)throw lastError||Error('Brak danych');cache[type]=raw}algorithms[type]=arrFrom(raw).map((x,i)=>normalize(x,type,i)).filter(x=>x.moves)}catch(e){failed.push(type)}}if(Object.values(cache).some(Boolean))localStorage.setItem('wojteks-alg-cache-v2',JSON.stringify(cache));dataReady=true;const counts={OLL:57,PLL:21,F2L:41};let missing=Object.keys(counts).filter(t=>algorithms[t].length!==counts[t]);$('dataStatus').textContent=failed.length?'Nie udało się pobrać: '+failed.join(', ')+'. Sprawdź połączenie z internetem i odśwież stronę.':'Załadowano: '+['F2L','OLL','PLL'].map(t=>`${algorithms[t].length}/${counts[t]} ${t}`).join(' · ')+(missing.length?' — liczba rekordów różni się od oczekiwanej; sprawdź źródło.':' · komplet 119 przypadków.');$('dataStatus').className='notice';renderAlgorithms();renderCustom()}
+function allFor(type){return [...algorithms[type],...custom.filter(a=>a.type===type)]}
+function renderAlgorithms(){const type=$('algType').value,filter=$('algFilter').value,q=$('algSearch').value.toLowerCase().trim();let list=allFor(type).filter(a=>(!q||(a.name+' '+a.moves+' '+a.id).toLowerCase().includes(q))).filter(a=>filter==='all'||(filter==='learned'?!!learned[a.id]:!learned[a.id]));$('algCount').textContent=`Widoczne: ${list.length} · nauczone: ${allFor(type).filter(a=>learned[a.id]).length}/${allFor(type).length}`;$('algGrid').innerHTML=list.map(a=>`<article class="algcard"><div class="alghead"><span class="algname">${escapeHtml(a.name)}</span><label class="muted"><input class="learned" type="checkbox" data-learn="${escapeHtml(a.id)}" ${learned[a.id]?'checked':''}> Nauczone</label></div>${a.image?`<img class="case-diagram" src="${escapeHtml(a.image)}" alt="Schemat przypadku ${escapeHtml(a.name)}" loading="lazy">`:`<div class="case-diagram" style="display:flex;align-items:center;justify-content:center;color:#555;font-size:13px">Własny przypadek</div>`}<div class="algmoves">${escapeHtml(a.moves)}</div><div class="algmeta">${escapeHtml(a.group||a.type)} · ${escapeHtml(a.id)}</div><div class="row"><button data-copy="${escapeHtml(a.moves)}">Kopiuj algorytm</button>${a.source==='custom'?`<button data-delete="${escapeHtml(a.id)}">Usuń</button>`:''}</div></article>`).join('')||'<p class="muted">Brak pasujących przypadków.</p>'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('algType').onchange=renderAlgorithms;$('algFilter').onchange=renderAlgorithms;$('algSearch').oninput=renderAlgorithms;
+$('algGrid').addEventListener('change',e=>{if(e.target.dataset.learn){learned[e.target.dataset.learn]=e.target.checked;localStorage.setItem('wojteks-learned',JSON.stringify(learned));renderAlgorithms()}});
+$('algGrid').addEventListener('click',e=>{let c=e.target.dataset.copy,d=e.target.dataset.delete;if(c){navigator.clipboard?.writeText(c);e.target.textContent='Skopiowano';setTimeout(()=>e.target.textContent='Kopiuj algorytm',900)}if(d){custom=custom.filter(a=>a.id!==d);saveCustom();renderAlgorithms();renderCustom()}});
+function saveCustom(){localStorage.setItem('wojteks-custom-algs',JSON.stringify(custom))}
+$('addCustom').onclick=()=>{let type=$('customType').value,name=$('customName').value.trim(),moves=$('customMoves').value.trim();if(!name||!moves){alert('Wpisz nazwę i algorytm.');return}custom.push({id:'custom-'+Date.now(),type,name,moves,group:'Własny',source:'custom'});saveCustom();$('customName').value='';$('customMoves').value='';renderAlgorithms();renderCustom()};
+function renderCustom(){$('customList').textContent=custom.length?`Dodane własne algorytmy: ${custom.length} (zapisane na tym urządzeniu).`:'Nie dodano jeszcze własnych algorytmów.'}
+
+// Time Attack
+let attackCase=null,attackRunning=false,attackStartAt=0,attackElapsed=0,attackRaf=null,attackAttempts=JSON.parse(localStorage.getItem('wojteks-attack-history')||'[]');
+function invertAlg(alg){let tokens=alg.trim().split(/\s+/).filter(Boolean).reverse();return tokens.map(t=>{if(t.endsWith('2'))return t;if(t.endsWith("'"))return t.slice(0,-1);return t+"'"}).join(' ')}
+function drawCase(){let type=$('attackType').value,list=allFor(type);if(!list.length){$('attackName').textContent='Brak danych — sprawdź, czy baza algorytmów się załadowała.';return}attackCase=list[Math.floor(Math.random()*list.length)];$('attackName').textContent=attackCase.name+' · '+type;$('attackScramble').textContent=invertAlg(attackCase.moves)||'Brak algorytmu';$('attackAlgorithm').hidden=true;$('attackAlgorithm').textContent='Algorytm: '+attackCase.moves;$('attackTime').textContent='0.00';$('attackHint').textContent='Wykonaj przypadek na kostce, a następnie zatrzymaj pomiar.';attackElapsed=0}
+function attackDraw(){if(!attackRunning)return;attackElapsed=performance.now()-attackStartAt;$('attackTime').textContent=fmt(attackElapsed);attackRaf=requestAnimationFrame(attackDraw)}
+function attackToggle(){if(!attackCase){drawCase();if(!attackCase)return}if(!attackRunning){attackRunning=true;attackStartAt=performance.now();attackDraw();$('attackHint').textContent='Mierzenie… naciśnij Spację, aby zatrzymać.'}else{attackRunning=false;cancelAnimationFrame(attackRaf);attackElapsed=performance.now()-attackStartAt;$('attackTime').textContent=fmt(attackElapsed);attackAttempts.unshift({name:attackCase.name,type:attackCase.type,ms:attackElapsed});attackAttempts=attackAttempts.slice(0,12);localStorage.setItem('wojteks-attack-history',JSON.stringify(attackAttempts));renderAttackHistory();$('attackHint').textContent='Wynik zapisany. Wylosuj kolejny przypadek.'}}
+function renderAttackHistory(){$('attackHistory').innerHTML=attackAttempts.length?attackAttempts.map((a,i)=>`${i+1}. ${escapeHtml(a.type)} ${escapeHtml(a.name)} — <b>${fmt(a.ms)}</b>`).join('<br>'):'Brak prób.'}
+$('drawCase').onclick=drawCase;$('showAlg').onclick=()=>{$('attackAlgorithm').hidden=!$('attackAlgorithm').hidden};$('attackStart').onclick=attackToggle;$('attackReset').onclick=()=>{attackRunning=false;cancelAnimationFrame(attackRaf);attackElapsed=0;$('attackTime').textContent='0.00';$('attackHint').textContent='Pomiar zresetowany.'};$('attackType').onchange=()=>{attackCase=null;drawCase()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('visible',p.id===b.dataset.page));if(b.dataset.page==='attackPage'&&!attackCase&&dataReady)drawCase()});
+renderAttackHistory();loadAlgorithms();
+</script></body></html>
