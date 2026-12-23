@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wojtek's Timer</title>
+<style>
+:root{--bg:#101010;--panel:#191919;--panel2:#222;--orange:#ff8a00;--muted:#9a9a9a;--green:#57df83;--red:#ff5555}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#252019 0,#101010 55%);color:#f5f5f5;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,48px);border-bottom:1px solid #30271f}
+.logo{font-weight:900;letter-spacing:1.5px;font-size:clamp(20px,3vw,28px)}.logo span{color:var(--orange)}
+.wrap{max-width:1100px;margin:28px auto;padding:0 16px}.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+select,button{background:var(--panel2);color:#fff;border:1px solid #3b3b3b;border-radius:10px;padding:11px 14px;font-size:14px}
+select:focus,button:focus{outline:2px solid var(--orange)}button{cursor:pointer}button:hover{border-color:var(--orange)}.active{background:var(--orange);color:#111;border-color:var(--orange);font-weight:800}
+.scramble{margin:18px 0 12px;background:#171717;border:1px solid #302a24;border-radius:14px;padding:18px;text-align:center;min-height:82px;font-size:clamp(16px,2.4vw,22px);line-height:1.7;letter-spacing:1px;color:#f0e5d8}
+.timerbox{background:linear-gradient(145deg,#191919,#141414);border:1px solid #302a24;border-radius:20px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:border-color .12s}
+.timerbox.ready{border-color:var(--green)}.timerbox.running{border-color:var(--orange)}
+#time{font-size:clamp(76px,15vw,150px);font-weight:800;letter-spacing:-5px;font-variant-numeric:tabular-nums;color:#fff}
+#hint{color:var(--muted);font-size:14px;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat,.section{background:var(--panel);border:1px solid #303030;border-radius:14px;padding:14px}.stat small{color:var(--muted);display:block;margin-bottom:7px}.stat strong{font-size:22px;font-variant-numeric:tabular-nums}
+.bottom{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.section h3{margin:0 0 12px;font-size:16px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #303030;font-size:14px}th{color:var(--muted);font-weight:500}.result{cursor:pointer}.result:hover{color:var(--orange)}.bad{color:var(--red)}.good{color:var(--green)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.bottom{grid-template-columns:1fr}.timerbox{min-height:250px}#time{letter-spacing:-3px}}
+</style>
+</head>
+<body>
+<header><div class="logo">WOJTEK'S <span>TIMER</span></div><div class="muted">SPEEDCUBING TIMER</div></header>
+<main class="wrap">
+ <div class="top">
+  <label for="cube" class="muted">KOSTKA</label>
+  <select id="cube"><option value="3x3">3×3×3</option><option value="2x2">2×2×2</option><option value="4x4">4×4×4</option></select>
+  <button id="newScramble">Nowy scramble</button>
+  <span class="muted" id="solveCount">0 ułożeń</span>
+ </div>
+ <div class="scramble" id="scramble">Ładowanie scramble…</div>
+ <div class="timerbox" id="timerbox" tabindex="0" role="button" aria-label="Timer. Spacja rozpoczyna i zatrzymuje pomiar">
+  <div id="time">0.00</div><div id="hint">SPACJA lub kliknij, aby rozpocząć</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>AO5</small><strong id="ao5">—</strong></div>
+  <div class="stat"><small>AO100</small><strong id="ao100">—</strong></div>
+  <div class="stat"><small>PB SINGLE</small><strong id="pb">—</strong></div>
+  <div class="stat"><small>OSTATNIE</small><strong id="last">—</strong></div>
+ </div>
+ <div class="bottom">
+  <section class="section"><h3>Historia ułożeń</h3><div class="row" style="margin-bottom:10px"><button id="plus2">Dodaj +2</button><button id="dnf">Oznacz DNF</button><button id="undo">Cofnij</button><button id="clear">Wyczyść</button></div>
+   <table><thead><tr><th>#</th><th>Czas</th><th>Scramble</th></tr></thead><tbody id="history"><tr><td colspan="3" class="muted">Brak wyników</td></tr></tbody></table>
+  </section>
+  <section class="section"><h3>Statystyki</h3><p class="muted">Ao5: średnia z 5 wyników po odrzuceniu najlepszego i najgorszego.</p><p class="muted">Ao100: średnia ze 100 wyników po odrzuceniu 5 najlepszych i 5 najgorszych.</p><p class="muted">Kliknij wynik na liście, aby przełączyć karę: OK → +2 → DNF.</p><p class="muted">Skróty: SPACJA – start/stop, ESC – anuluj przygotowanie.</p></section>
+ </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let solves=JSON.parse(localStorage.getItem('cstimer-solves')||'[]'), currentScramble='', startedAt=0, elapsed=0, running=false, holding=false, holdTimer=null, raf=null, pendingPenalty=null;
+const faces=['R','L','U','D','F','B'], suffix=["","'","2"];
+function scramble(){
+ const cube=$('cube').value, len=cube==='2x2'?11:cube==='4x4'?40:20, moves=[];
+ let prev='', prevAxis='';
+ const axis={R:'x',L:'x',U:'y',D:'y',F:'z',B:'z'};
+ while(moves.length<len){
+  const f=faces[Math.floor(Math.random()*faces.length)];
+  if(f===prev || axis[f]===prevAxis) continue;
+  let prefix='';
+  if(cube==='4x4' && Math.random()<.42) prefix=Math.random()<.5?'w':'2';
+  if(cube==='4x4' && prefix==='2') prefix='2';
+  moves.push(prefix+f+suffix[Math.floor(Math.random()*3)]);
+  prev=f;prevAxis=axis[f];
+ }
+ return moves.join(' ');
+}
+function newScramble(){currentScramble=scramble();$('scramble').textContent=currentScramble;}
+function fmt(ms){if(ms==null)return'—';let s=ms/1000;let m=Math.floor(s/60);let sec=(s%60).toFixed(2).padStart(5,'0');return m?`${m}:${sec}`:sec;}
+function value(s){return s.penalty==='DNF'?Infinity:s.ms+(s.penalty==='+2'?2000:0)}
+function avg(arr,n){
+ if(arr.length<n)return null;
+ let vals=arr.slice(-n).map(value).sort((a,b)=>a-b);
+ if(vals.some(v=>!Number.isFinite(v))) vals=vals.filter(Number.isFinite);
+ if(n===5){vals=arr.slice(-n).map(value).sort((a,b)=>a-b);if(!Number.isFinite(vals[0])||!Number.isFinite(vals[vals.length-1]))return 'DNF';vals=vals.slice(1,-1);}
+ else {vals=arr.slice(-n).map(value).sort((a,b)=>a-b);if(vals.slice(-5).some(v=>!Number.isFinite(v)))return 'DNF';vals=vals.slice(5,-5);}
+ return fmt(vals.reduce((a,b)=>a+b,0)/vals.length);
+}
+function updateStats(){
+ localStorage.setItem('cstimer-solves', JSON.stringify(solves));
+ $('ao5').textContent=avg(solves,5)??'—';$('ao100').textContent=avg(solves,100)??'—';
+ const valid=solves.filter(s=>Number.isFinite(value(s)));
+ $('pb').textContent=valid.length?fmt(Math.min(...valid.map(value))):'—';
+ $('last').textContent=solves.length?(solves.at(-1).penalty==='DNF'?'DNF':fmt(value(solves.at(-1)))):'—';
+ $('solveCount').textContent=`${solves.length} ułożeń`;
+ $('history').innerHTML=solves.length?solves.slice().reverse().map((s,i)=>`<tr><td>${solves.length-i}</td><td class="result ${s.penalty==='DNF'?'bad':''}" data-id="${s.id}">${s.penalty==='DNF'?'DNF':fmt(value(s))}</td><td class="muted">${s.scramble.slice(0,34)}${s.scramble.length>34?'…':''}</td></tr>`).join(''):'<tr><td colspan="3" class="muted">Brak wyników</td></tr>';
+}
+function draw(){if(!running)return;elapsed=performance.now()-startedAt;$('time').textContent=fmt(elapsed);raf=requestAnimationFrame(draw);}
+function start(){if(running)return;running=true;holding=false;elapsed=0;startedAt=performance.now();$('timerbox').classList.remove('ready');$('timerbox').classList.add('running');$('hint').textContent='MIERZENIE…';draw();}
+function stop(){if(!running)return;running=false;cancelAnimationFrame(raf);elapsed=performance.now()-startedAt;solves.push({id:Date.now()+Math.random(),ms:elapsed,penalty:'',scramble:currentScramble});$('time').textContent=fmt(elapsed);$('timerbox').classList.remove('running','ready');$('hint').textContent='SPACJA lub kliknij, aby rozpocząć';newScramble();updateStats();}
+function prepare(){if(running)return;holding=true;$('timerbox').classList.add('ready');$('time').style.color='var(--green)';$('hint').textContent='PUŚĆ, ABY STARTOWAĆ';}
+function cancelPrepare(){$('timerbox').classList.remove('ready');$('time').style.color='';$('hint').textContent='SPACJA lub kliknij, aby rozpocząć';holding=false;}
+function keydown(e){if(e.code!=='Space'||e.repeat)return;e.preventDefault();if(running){stop();return;}prepare();}
+function keyup(e){if(e.code!=='Space')return;e.preventDefault();if(holding){cancelPrepare();$('time').style.color='';start();}}
+document.addEventListener('keydown',keydown);document.addEventListener('keyup',keyup);
+$('timerbox').addEventListener('click',()=>{if(running)stop();else start();});
+$('newScramble').onclick=newScramble;$('cube').onchange=newScramble;
+$('plus2').onclick=()=>{if(solves.length){let s=solves.at(-1);s.penalty=s.penalty==='+2'?'':s.penalty==='DNF'?'DNF':'+2';updateStats();}};
+$('dnf').onclick=()=>{if(solves.length){let s=solves.at(-1);s.penalty=s.penalty==='DNF'?'': 'DNF';updateStats();}};
+$('undo').onclick=()=>{solves.pop();updateStats();};
+$('clear').onclick=()=>{if(confirm('Usunąć całą historię ułożeń?')){solves=[];updateStats();}};
+$('history').onclick=e=>{let cell=e.target.closest('[data-id]');if(!cell)return;let s=solves.find(x=>String(x.id)===cell.dataset.id);if(!s)return;s.penalty=s.penalty===''?'+2':s.penalty==='+2'?'DNF':'';updateStats();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!running)cancelPrepare();});
+newScramble();updateStats();
+</script>
+</body></html>
