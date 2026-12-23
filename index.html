@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,48 +46,8 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,t
 const $=id=>document.getElementById(id);
 let solves=JSON.parse(localStorage.getItem('cstimer-solves')||'[]'),currentScramble='',startedAt=0,elapsed=0,running=false,holding=false,raf=null;
 const faces=['R','L','U','D','F','B'],suffix=["","'","2"];
-\function scramble() {
-  const cube = document.getElementById('cube').value;
-
-  const faces = ['R', 'L', 'U', 'D', 'F', 'B'];
-  const suffix = ['', "'", '2'];
-  const axis = {
-    R: 'x', L: 'x',
-    U: 'y', D: 'y',
-    F: 'z', B: 'z'
-  };
-
-  const length = cube === '2x2' ? 11 :
-                 cube === '4x4' ? 40 : 20;
-
-  const moves = [];
-  let previousAxis = '';
-  let previousFace = '';
-
-  while (moves.length < length) {
-    const face = faces[Math.floor(Math.random() * faces.length)];
-
-    if (face === previousFace || axis[face] === previousAxis) {
-      continue;
-    }
-
-    let move = face;
-
-    if (cube === '4x4' && Math.random() < 0.4) {
-      move = Math.random() < 0.5
-        ? face + 'w'
-        : '2' + face + 'w';
-    }
-
-    move += suffix[Math.floor(Math.random() * suffix.length)];
-
-    moves.push(move);
-    previousFace = face;
-    previousAxis = axis[face];
-  }
-
-  return moves.join(' ');
-}
+function scramble(){const cube=$('cube').value,len=cube==='2x2'?11:cube==='4x4'?40:20,moves=[];let prev='',prevAxis='';const axis={R:'x',L:'x',U:'y',D:'y',F:'z',B:'z'};while(moves.length<len){const f=faces[Math.floor(Math.random()*6)];if(f===prev||axis[f]===prevAxis)continue;let prefix='';if(cube==='4x4'&&Math.random()<.42)prefix=Math.random()<.5?'w':'2';moves.push(prefix+f+suffix[Math.floor(Math.random()*3)]);prev=f;prevAxis=axis[f];}return moves.join(' ')}
+function newScramble(){currentScramble=scramble();$('scramble').textContent=currentScramble}
 function fmt(ms){if(ms==null)return'—';let s=ms/1000,m=Math.floor(s/60),sec=(s%60).toFixed(2).padStart(5,'0');return m?`${m}:${sec}`:sec}
 function value(s){return s.penalty==='DNF'?Infinity:s.ms+(s.penalty==='+2'?2000:0)}
 function avg(arr,n){if(arr.length<n)return null;let vals=arr.slice(-n).map(value).sort((a,b)=>a-b);if(n===5){if(!Number.isFinite(vals[0])||!Number.isFinite(vals.at(-1)))return'DNF';vals=vals.slice(1,-1)}else{if(vals.slice(-5).some(v=>!Number.isFinite(v)))return'DNF';vals=vals.slice(5,-5)}return fmt(vals.reduce((a,b)=>a+b,0)/vals.length)}
@@ -124,30 +84,6 @@ function arrFrom(raw){
 }
 function normalize(item,type,i){
   const name=item.name||item.title||item.case||item.label||`${type} ${item.id||i+1}`;
-
-  let moves=item.notation||item.algorithm||item.alg||item.moves||item.algo||item.solution||'';
-  if(Array.isArray(moves))moves=moves.join(' ');
-
-  let setup=item.setup||item.scramble||item.setupMoves||'';
-  if(Array.isArray(setup))setup=setup.join(' ');
-
-  let image=item.image||item.imageUrl||item.image_url||item.diagram||item.diagramUrl||'';
-
-  if(image && !/^https?:\/\//i.test(String(image))){
-    image='https://cdn.jsdelivr.net/gh/andyjudson/cfop@main/cfop-app/public/'+String(image).replace(/^\.?\//,'');
-  }
-
-  return {
-    id:String(item.id||`${type}-${i+1}`),
-    name:String(name),
-    moves:String(moves),
-    setup:String(setup),
-    group:String(item.group||item.category||''),
-    image:String(image),
-    type,
-    source:'base'
-  };
-}`;
   let moves=item.notation||item.algorithm||item.alg||item.moves||item.algo||item.solution||'';
   if(Array.isArray(moves))moves=moves.join(' ');
   let image=item.image||item.imageUrl||item.image_url||item.diagram||item.diagramUrl||'';
@@ -256,3 +192,4 @@ $('drawCase').onclick=drawCase;$('showAlg').onclick=()=>{$('attackAlgorithm').hi
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('visible',p.id===b.dataset.page));if(b.dataset.page==='attackPage'&&!attackCase&&dataReady)drawCase()});
 $('retryData').onclick=()=>{localStorage.removeItem('wojteks-alg-cache-v4');algorithms={OLL:[],PLL:[],F2L:[]};$('dataStatus').textContent='Ponowne pobieranie danych…';loadAlgorithms()};renderAttackHistory();loadAlgorithms();
 </script></body></html>
+
