@@ -124,6 +124,30 @@ function arrFrom(raw){
 }
 function normalize(item,type,i){
   const name=item.name||item.title||item.case||item.label||`${type} ${item.id||i+1}`;
+
+  let moves=item.notation||item.algorithm||item.alg||item.moves||item.algo||item.solution||'';
+  if(Array.isArray(moves))moves=moves.join(' ');
+
+  let setup=item.setup||item.scramble||item.setupMoves||'';
+  if(Array.isArray(setup))setup=setup.join(' ');
+
+  let image=item.image||item.imageUrl||item.image_url||item.diagram||item.diagramUrl||'';
+
+  if(image && !/^https?:\/\//i.test(String(image))){
+    image='https://cdn.jsdelivr.net/gh/andyjudson/cfop@main/cfop-app/public/'+String(image).replace(/^\.?\//,'');
+  }
+
+  return {
+    id:String(item.id||`${type}-${i+1}`),
+    name:String(name),
+    moves:String(moves),
+    setup:String(setup),
+    group:String(item.group||item.category||''),
+    image:String(image),
+    type,
+    source:'base'
+  };
+}`;
   let moves=item.notation||item.algorithm||item.alg||item.moves||item.algo||item.solution||'';
   if(Array.isArray(moves))moves=moves.join(' ');
   let image=item.image||item.imageUrl||item.image_url||item.diagram||item.diagramUrl||'';
