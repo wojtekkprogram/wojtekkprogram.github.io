@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -12,6 +13,9 @@
   --green:#39d879; --red:#ff5555;
 }
 * {box-sizing:border-box}
+html {
+  overflow-anchor:none;
+}
 body {
   margin:0; background:var(--bg); color:var(--text);
   font-family:Arial,sans-serif; min-height:100vh; overflow-x:hidden;
@@ -345,6 +349,18 @@ let spaceHeld = false;
 let spaceReady = false;
 let spaceReadyTimeout = null;
 
+function isSpaceKey(event) {
+  return event.code === "Space" || event.key === " ";
+}
+
+function isTextEntry(target) {
+  if (!target) return false;
+
+  return target.isContentEditable ||
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA";
+}
+
 function cancelSpaceHold() {
   spaceHeld = false;
   spaceReady = false;
@@ -352,29 +368,29 @@ function cancelSpaceHold() {
   timerDisplay.classList.remove("ready");
 }
 
-document.addEventListener("keydown", event => {
-  if (event.code !== "Space") return;
+/*
+  Przechwytujemy spację na window w fazie capture.
+  preventDefault() jest wykonywane natychmiast, zanim przeglądarka
+  spróbuje przewinąć stronę lub aktywować przycisk.
+*/
 
-  const target = event.target;
-  const isTyping = target &&
-    (["INPUT", "TEXTAREA"].includes(target.tagName) ||
-     target.isContentEditable);
+window.addEventListener("keydown", event => {
+  if (!isSpaceKey(event)) return;
 
-  // Blokuje przewijanie strony spacją.
-  // Listener działa w fazie capture, przed domyślną obsługą przeglądarki.
-  if (!isTyping) event.preventDefault();
+  if (isTextEntry(event.target)) return;
 
-  if (isTyping || event.repeat) return;
+  // Najważniejsze: blokada domyślnego przewijania.
+  event.preventDefault();
 
-  // Spacja na przycisku nie obsługuje timera.
-  if (target && target.tagName === "BUTTON") return;
+  // Nie reaguj na powtarzane zdarzenia podczas trzymania klawisza.
+  if (event.repeat || spaceHeld) return;
 
+  // Jeśli timer działa, pojedyncze naciśnięcie zatrzymuje pomiar.
   if (running) {
+    spaceHeld = true;
     stopTimer();
     return;
   }
-
-  if (spaceHeld) return;
 
   spaceHeld = true;
   spaceReady = false;
@@ -383,22 +399,22 @@ document.addEventListener("keydown", event => {
   document.getElementById("timerHint").textContent = "Trzymaj spację...";
 
   spaceReadyTimeout = setTimeout(() => {
+    if (!spaceHeld) return;
+
     spaceReady = true;
     document.getElementById("timerHint").textContent =
       "Puść spację, aby rozpocząć!";
   }, 300);
 
-}, true);
+}, {capture:true, passive:false});
 
-document.addEventListener("keyup", event => {
-  if (event.code !== "Space") return;
+window.addEventListener("keyup", event => {
+  if (!isSpaceKey(event)) return;
 
-  const target = event.target;
-  const isTyping = target &&
-    (["INPUT", "TEXTAREA"].includes(target.tagName) ||
-     target.isContentEditable);
+  if (isTextEntry(event.target)) return;
 
-  if (!isTyping) event.preventDefault();
+  // Blokuje również domyślne zachowanie przy puszczaniu spacji.
+  event.preventDefault();
 
   if (!spaceHeld) return;
 
@@ -406,11 +422,20 @@ document.addEventListener("keyup", event => {
 
   cancelSpaceHold();
 
-  if (shouldStart) startTimer();
+  if (shouldStart) {
+    startTimer();
+  } else if (!running) {
+    document.getElementById("timerHint").textContent =
+      "Przytrzymaj spację przez 300 ms i puść, aby rozpocząć.";
+  }
 
-}, true);
+}, {capture:true, passive:false});
 
 window.addEventListener("blur", cancelSpaceHold);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) cancelSpaceHold();
+});
 
 /* PRZYCISK DOTYKOWY */
 
@@ -926,5 +951,3 @@ for (let i=0;i<65;i++) {
 </script>
 </body>
 </html>
-
-
