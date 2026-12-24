@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -13,9 +11,7 @@
   --green:#39d879; --red:#ff5555;
 }
 * {box-sizing:border-box}
-html {
-  overflow-anchor:none;
-}
+html {overflow-anchor:none}
 body {
   margin:0; background:var(--bg); color:var(--text);
   font-family:Arial,sans-serif; min-height:100vh; overflow-x:hidden;
@@ -274,7 +270,11 @@ function formatTime(ms) {
 }
 
 function saveSolves() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(solves));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(solves));
+  } catch (error) {
+    console.error("Nie udało się zapisać wyników:", error);
+  }
   renderSolves();
   renderStats();
 }
@@ -320,14 +320,20 @@ function stopTimer() {
     date: new Date().toISOString()
   };
 
+  // Najpierw zapamiętujemy wynikowy scramble w obiekcie wyniku,
+  // a następnie od razu generujemy nowy do kolejnego ułożenia.
+  newScramble();
+
   solves.unshift(result);
   lastSolve = result;
   pendingPenalty = 0;
   pendingDNF = false;
+
   saveSolves();
 
   touchButton.textContent = "PRZYTRZYMAJ, ABY STARTOWAĆ";
-  document.getElementById("timerHint").textContent = "Ułożenie zapisane!";
+  document.getElementById("timerHint").textContent = "Ułożenie zapisane! Nowy scramble gotowy.";
+
   recordAttackSolve(result);
 }
 
@@ -343,7 +349,7 @@ function resetTimer() {
   touchButton.classList.remove("ready");
 }
 
-/* POPRAWIONA OBSŁUGA SPACJI */
+/* OBSŁUGA SPACJI */
 
 let spaceHeld = false;
 let spaceReady = false;
@@ -355,7 +361,6 @@ function isSpaceKey(event) {
 
 function isTextEntry(target) {
   if (!target) return false;
-
   return target.isContentEditable ||
     target.tagName === "INPUT" ||
     target.tagName === "TEXTAREA";
@@ -368,24 +373,14 @@ function cancelSpaceHold() {
   timerDisplay.classList.remove("ready");
 }
 
-/*
-  Przechwytujemy spację na window w fazie capture.
-  preventDefault() jest wykonywane natychmiast, zanim przeglądarka
-  spróbuje przewinąć stronę lub aktywować przycisk.
-*/
-
 window.addEventListener("keydown", event => {
   if (!isSpaceKey(event)) return;
-
   if (isTextEntry(event.target)) return;
 
-  // Najważniejsze: blokada domyślnego przewijania.
   event.preventDefault();
 
-  // Nie reaguj na powtarzane zdarzenia podczas trzymania klawisza.
   if (event.repeat || spaceHeld) return;
 
-  // Jeśli timer działa, pojedyncze naciśnięcie zatrzymuje pomiar.
   if (running) {
     spaceHeld = true;
     stopTimer();
@@ -400,7 +395,6 @@ window.addEventListener("keydown", event => {
 
   spaceReadyTimeout = setTimeout(() => {
     if (!spaceHeld) return;
-
     spaceReady = true;
     document.getElementById("timerHint").textContent =
       "Puść spację, aby rozpocząć!";
@@ -410,16 +404,13 @@ window.addEventListener("keydown", event => {
 
 window.addEventListener("keyup", event => {
   if (!isSpaceKey(event)) return;
-
   if (isTextEntry(event.target)) return;
 
-  // Blokuje również domyślne zachowanie przy puszczaniu spacji.
   event.preventDefault();
 
   if (!spaceHeld) return;
 
   const shouldStart = spaceReady && !running;
-
   cancelSpaceHold();
 
   if (shouldStart) {
