@@ -7,253 +7,112 @@
 <title>Wojtek's Timer</title>
 <style>
 :root {
-  --bg: #101010;
-  --panel: #1b1b1b;
-  --panel2: #242424;
-  --orange: #ff7900;
-  --orange2: #ff9b38;
-  --text: #f5f5f5;
-  --muted: #aaa;
-  --green: #39d879;
-  --red: #ff5555;
+  --bg:#101010; --panel:#1b1b1b; --panel2:#242424;
+  --orange:#ff7900; --text:#f5f5f5; --muted:#aaa;
+  --green:#39d879; --red:#ff5555;
 }
-* { box-sizing: border-box; }
+* {box-sizing:border-box}
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-  overflow-x: hidden;
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Arial,sans-serif; min-height:100vh; overflow-x:hidden;
 }
-header {
-  text-align: center;
-  padding: 22px 12px 12px;
-}
-header h1 {
-  margin: 0;
-  color: var(--orange);
-  font-size: clamp(28px, 6vw, 42px);
-}
-header p {
-  margin: 7px 0 0;
-  color: var(--muted);
-}
+header {text-align:center;padding:22px 12px 12px}
+header h1 {margin:0;color:var(--orange);font-size:clamp(28px,6vw,42px)}
+header p {margin:7px 0 0;color:var(--muted)}
 nav {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 12px;
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: rgba(16,16,16,.94);
-  backdrop-filter: blur(8px);
+  display:flex;justify-content:center;gap:8px;flex-wrap:wrap;
+  padding:12px;position:sticky;top:0;z-index:5;
+  background:rgba(16,16,16,.94);backdrop-filter:blur(8px)
 }
-button, select, input {
-  font: inherit;
+button,select,input {font:inherit}
+nav button,.action-button,.small-button {
+  background:var(--panel2);border:1px solid #444;color:white;
+  padding:10px 15px;border-radius:9px;cursor:pointer
 }
-nav button, .action-button, .small-button {
-  background: var(--panel2);
-  border: 1px solid #444;
-  color: white;
-  padding: 10px 15px;
-  border-radius: 9px;
-  cursor: pointer;
+nav button.active,nav button:hover,.action-button.primary {
+  background:var(--orange);border-color:var(--orange);
+  color:#111;font-weight:bold
 }
-nav button.active, nav button:hover,
-.action-button.primary {
-  background: var(--orange);
-  border-color: var(--orange);
-  color: #111;
-  font-weight: bold;
-}
-main {
-  width: min(950px, 94%);
-  margin: 15px auto 50px;
-}
-.page { display: none; }
-.page.active { display: block; }
+main {width:min(950px,94%);margin:15px auto 50px}
+.page {display:none}
+.page.active {display:block}
 .panel {
-  background: var(--panel);
-  border: 1px solid #333;
-  border-radius: 16px;
-  padding: 20px;
-  margin-bottom: 16px;
+  background:var(--panel);border:1px solid #333;
+  border-radius:16px;padding:20px;margin-bottom:16px
 }
-h2 { color: var(--orange); margin-top: 0; }
-h3 { margin-bottom: 8px; }
-.muted { color: var(--muted); }
+h2 {color:var(--orange);margin-top:0}
+h3 {margin-bottom:8px}
+.muted {color:var(--muted)}
 #scramble {
-  text-align: center;
-  font-size: clamp(17px, 3vw, 23px);
-  line-height: 1.7;
-  min-height: 65px;
-  overflow-wrap: anywhere;
-  margin: 10px 0 20px;
+  text-align:center;font-size:clamp(17px,3vw,23px);
+  line-height:1.7;min-height:65px;overflow-wrap:anywhere;margin:10px 0 20px
 }
 #timer {
-  font-size: clamp(65px, 17vw, 120px);
-  font-weight: bold;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  margin: 12px 0;
-  color: white;
+  font-size:clamp(65px,17vw,120px);font-weight:bold;
+  text-align:center;font-variant-numeric:tabular-nums;margin:12px 0;color:white
 }
-#timer.ready { color: var(--green); }
-#timer.running { color: var(--orange); }
-.timer-controls {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
+#timer.ready {color:var(--green)}
+#timer.running {color:var(--orange)}
+.timer-controls {display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 #touchTimer {
-  display: block;
-  width: min(400px, 100%);
-  min-height: 85px;
-  margin: 15px auto;
-  background: var(--orange);
-  color: #111;
-  border: 0;
-  border-radius: 16px;
-  font-size: 23px;
-  font-weight: bold;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: pointer;
+  display:block;width:min(400px,100%);min-height:85px;margin:15px auto;
+  background:var(--orange);color:#111;border:0;border-radius:16px;
+  font-size:23px;font-weight:bold;touch-action:none;
+  user-select:none;-webkit-user-select:none;cursor:pointer
 }
-#touchTimer.ready { background: var(--green); }
-#touchTimer:active { filter: brightness(.9); }
+#touchTimer.ready {background:var(--green)}
 .stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px
 }
-.stat {
-  background: var(--panel2);
-  border-radius: 10px;
-  padding: 14px;
-  text-align: center;
-}
-.stat strong {
-  display: block;
-  font-size: 24px;
-  color: var(--orange);
-  margin-top: 6px;
-}
-.solve-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+.stat {background:var(--panel2);border-radius:10px;padding:14px;text-align:center}
+.stat strong {display:block;font-size:24px;color:var(--orange);margin-top:6px}
+.solve-list {display:flex;flex-direction:column;gap:8px}
 .solve {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  background: var(--panel2);
-  border-radius: 9px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;padding:12px;background:var(--panel2);border-radius:9px
 }
-.solve-time { font-size: 19px; font-weight: bold; }
-.solve-actions { display: flex; gap: 5px; flex-wrap: wrap; }
-.small-button { padding: 7px 10px; font-size: 13px; }
-.small-button.danger { color: var(--red); }
-select, input {
-  background: #292929;
-  color: white;
-  border: 1px solid #555;
-  padding: 10px;
-  border-radius: 8px;
-  max-width: 100%;
+.solve-time {font-size:19px;font-weight:bold}
+.solve-actions {display:flex;gap:5px;flex-wrap:wrap}
+.small-button {padding:7px 10px;font-size:13px}
+.small-button.danger {color:var(--red)}
+select,input {
+  background:#292929;color:white;border:1px solid #555;
+  padding:10px;border-radius:8px;max-width:100%
 }
-.row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.row label { color: var(--muted); }
+.row {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row label {color:var(--muted)}
 #cfopList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
-  margin-top: 14px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:8px;margin-top:14px
 }
 .case-button {
-  background: var(--panel2);
-  color: white;
-  border: 1px solid #444;
-  padding: 12px;
-  border-radius: 9px;
-  text-align: left;
-  cursor: pointer;
+  background:var(--panel2);color:white;border:1px solid #444;
+  padding:12px;border-radius:9px;text-align:left;cursor:pointer
 }
-.case-button.selected {
-  border-color: var(--orange);
-  background: #392515;
-}
-#caseDetail { margin-top: 18px; }
+.case-button.selected {border-color:var(--orange);background:#392515}
+#caseDetail {margin-top:18px}
 #caseImage {
-  display: block;
-  width: min(320px, 100%);
-  max-height: 320px;
-  object-fit: contain;
-  margin: 12px auto;
-  background: white;
-  border-radius: 12px;
-  padding: 8px;
+  display:block;width:min(320px,100%);max-height:320px;
+  object-fit:contain;margin:12px auto;background:white;
+  border-radius:12px;padding:8px
 }
-.algorithm-box, .scramble-box {
-  background: #111;
-  border: 1px solid #444;
-  border-radius: 10px;
-  padding: 14px;
-  font-size: 19px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-  text-align: center;
+.algorithm-box,.scramble-box {
+  background:#111;border:1px solid #444;border-radius:10px;
+  padding:14px;font-size:19px;line-height:1.6;
+  overflow-wrap:anywhere;text-align:center
 }
-.algorithm-title {
-  color: var(--orange);
-  font-weight: bold;
-  margin: 16px 0 8px;
-}
-.scramble-note {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-  margin-top: 8px;
-}
-#snow {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 20;
-}
+.algorithm-title {color:var(--orange);font-weight:bold;margin:16px 0 8px}
+.scramble-note {color:var(--muted);font-size:13px;line-height:1.5;margin-top:8px}
+#snow {position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
 .snowflake {
-  position: absolute;
-  top: -20px;
-  color: white;
-  opacity: .8;
-  animation: fall linear infinite;
+  position:absolute;top:-20px;color:white;opacity:.8;
+  animation:fall linear infinite
 }
 @keyframes fall {
-  to { transform: translateY(110vh) translateX(35px) rotate(360deg); }
+  to {transform:translateY(110vh) translateX(35px) rotate(360deg)}
 }
-footer {
-  text-align: center;
-  color: #777;
-  padding: 25px 10px;
-  font-size: 13px;
-}
-@media (min-width: 700px) {
-  #touchTimer { max-width: 300px; }
-}
+footer {text-align:center;color:#777;padding:25px 10px;font-size:13px}
+@media(min-width:700px) {#touchTimer{max-width:300px}}
 </style>
 </head>
 <body>
@@ -273,118 +132,115 @@ footer {
 </nav>
 
 <main>
-  <section id="timerPage" class="page active">
-    <div class="panel">
-      <div class="row">
-        <label for="cubeType">Kostka:</label>
-        <select id="cubeType">
-          <option value="2">2×2</option>
-          <option value="3" selected>3×3</option>
-          <option value="4">4×4</option>
-          <option value="5">5×5</option>
-          <option value="6">6×6</option>
-          <option value="7">7×7</option>
-          <option value="pyraminx">Pyraminx</option>
-          <option value="skewb">Skewb</option>
-          <option value="megaminx">Megaminx</option>
-        </select>
-        <button class="small-button" id="newScramble">Nowy scramble</button>
-      </div>
-      <div id="scramble">Naciśnij „Nowy scramble”</div>
-      <div id="timer">0.00</div>
-      <p class="muted" style="text-align:center" id="timerHint">
-        Spacja na komputerze lub przycisk na telefonie
-      </p>
-      <button id="touchTimer">PRZYTRZYMAJ, ABY STARTOWAĆ</button>
-      <div class="timer-controls">
-        <button class="action-button" id="plusTwo">+2</button>
-        <button class="action-button" id="dnfButton">DNF</button>
-        <button class="action-button" id="resetTimer">Reset</button>
-      </div>
+<section id="timerPage" class="page active">
+  <div class="panel">
+    <div class="row">
+      <label for="cubeType">Kostka:</label>
+      <select id="cubeType">
+        <option value="2">2×2</option>
+        <option value="3" selected>3×3</option>
+        <option value="4">4×4</option>
+        <option value="5">5×5</option>
+        <option value="6">6×6</option>
+        <option value="7">7×7</option>
+        <option value="pyraminx">Pyraminx</option>
+        <option value="skewb">Skewb</option>
+        <option value="megaminx">Megaminx</option>
+      </select>
+      <button class="small-button" id="newScramble">Nowy scramble</button>
     </div>
 
-    <div class="panel">
-      <h2>Ostatnie ułożenia</h2>
-      <div id="recentSolves" class="solve-list">
-        <p class="muted">Brak wyników.</p>
-      </div>
-    </div>
-  </section>
+    <div id="scramble">Ładowanie scramble'a...</div>
+    <div id="timer">0.00</div>
+    <p class="muted" style="text-align:center" id="timerHint">
+      Przytrzymaj spację i puść, aby rozpocząć. Na telefonie użyj przycisku.
+    </p>
+    <button id="touchTimer">PRZYTRZYMAJ, ABY STARTOWAĆ</button>
 
-  <section id="statsPage" class="page">
-    <div class="panel">
-      <h2>Statystyki</h2>
-      <div class="stats">
-        <div class="stat">Ułożenia<strong id="statCount">0</strong></div>
-        <div class="stat">Średnia<strong id="statAverage">—</strong></div>
-        <div class="stat">Najlepszy<strong id="statBest">—</strong></div>
-        <div class="stat">Ao5<strong id="statAo5">—</strong></div>
-        <div class="stat">Ao12<strong id="statAo12">—</strong></div>
-      </div>
+    <div class="timer-controls">
+      <button class="action-button" id="plusTwo">+2</button>
+      <button class="action-button" id="dnfButton">DNF</button>
+      <button class="action-button" id="resetTimer">Reset</button>
     </div>
-    <div class="panel">
-      <h2>Historia wyników</h2>
-      <div class="row" style="margin-bottom:12px">
-        <button class="small-button" id="exportResults">Eksportuj wyniki</button>
-        <button class="small-button danger" id="clearResults">Usuń historię</button>
-      </div>
-      <div id="allSolves" class="solve-list">
-        <p class="muted">Brak wyników.</p>
-      </div>
-    </div>
-  </section>
+  </div>
 
-  <section id="attackPage" class="page">
-    <div class="panel">
-      <h2>Time Attack</h2>
-      <p class="muted">Wykonaj określoną liczbę ułożeń i sprawdź swój łączny czas.</p>
-      <div class="row">
-        <label for="attackCount">Liczba ułożeń:</label>
-        <select id="attackCount">
-          <option value="5">5</option>
-          <option value="10">10</option>
-          <option value="20">20</option>
-        </select>
-        <button class="action-button primary" id="startAttack">Rozpocznij</button>
-      </div>
-      <h3 id="attackProgress">Nie rozpoczęto</h3>
-      <div id="attackTime" style="font-size:35px;color:var(--orange)">0.00</div>
-      <p id="attackMessage" class="muted"></p>
-      <button class="small-button" id="resetAttack">Zakończ / Resetuj</button>
-    </div>
-  </section>
+  <div class="panel">
+    <h2>Ostatnie ułożenia</h2>
+    <div id="recentSolves" class="solve-list">Brak wyników.</div>
+  </div>
+</section>
 
-  <section id="cfopPage" class="page">
-    <div class="panel">
-      <h2>Nauka CFOP</h2>
-      <p class="muted">
-        Wybierz kategorię i przypadek. Zobaczysz ilustrację, scramble treningowy
-        będący odwrotnością algorytmu oraz algorytm rozwiązania.
-      </p>
-      <div class="row">
-        <label for="cfopCategory">Kategoria:</label>
-        <select id="cfopCategory">
-          <option value="f2l">F2L</option>
-          <option value="oll">OLL</option>
-          <option value="pll">PLL</option>
-        </select>
-      </div>
-      <p id="cfopStatus" class="muted">Ładowanie przypadków...</p>
-      <div id="cfopList"></div>
-      <div id="caseDetail"></div>
+<section id="statsPage" class="page">
+  <div class="panel">
+    <h2>Statystyki</h2>
+    <div class="stats">
+      <div class="stat">Ułożenia<strong id="statCount">0</strong></div>
+      <div class="stat">Średnia<strong id="statAverage">—</strong></div>
+      <div class="stat">Najlepszy<strong id="statBest">—</strong></div>
+      <div class="stat">Ao5<strong id="statAo5">—</strong></div>
+      <div class="stat">Ao12<strong id="statAo12">—</strong></div>
     </div>
-  </section>
+  </div>
+  <div class="panel">
+    <h2>Historia wyników</h2>
+    <div class="row" style="margin-bottom:12px">
+      <button class="small-button" id="exportResults">Eksportuj wyniki</button>
+      <button class="small-button danger" id="clearResults">Usuń historię</button>
+    </div>
+    <div id="allSolves" class="solve-list">Brak wyników.</div>
+  </div>
+</section>
+
+<section id="attackPage" class="page">
+  <div class="panel">
+    <h2>Time Attack</h2>
+    <p class="muted">Wykonaj określoną liczbę ułożeń i sprawdź swój łączny czas.</p>
+    <div class="row">
+      <label for="attackCount">Liczba ułożeń:</label>
+      <select id="attackCount">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="20">20</option>
+      </select>
+      <button class="action-button primary" id="startAttack">Rozpocznij</button>
+    </div>
+    <h3 id="attackProgress">Nie rozpoczęto</h3>
+    <div id="attackTime" style="font-size:35px;color:var(--orange)">0.00</div>
+    <p id="attackMessage" class="muted"></p>
+    <button class="small-button" id="resetAttack">Zakończ / Resetuj</button>
+  </div>
+</section>
+
+<section id="cfopPage" class="page">
+  <div class="panel">
+    <h2>Nauka CFOP</h2>
+    <p class="muted">
+      Wybierz kategorię i przypadek. Zobaczysz ilustrację, scramble treningowy
+      będący odwrotnością algorytmu oraz algorytm rozwiązania.
+    </p>
+    <div class="row">
+      <label for="cfopCategory">Kategoria:</label>
+      <select id="cfopCategory">
+        <option value="f2l">F2L</option>
+        <option value="oll">OLL</option>
+        <option value="pll">PLL</option>
+      </select>
+    </div>
+    <p id="cfopStatus" class="muted">Ładowanie przypadków...</p>
+    <div id="cfopList"></div>
+    <div id="caseDetail"></div>
+  </div>
+</section>
 </main>
 
 <footer>Wojtek's Timer · Powodzenia w układaniu! 🎄</footer>
 
 <script>
-/* -------------------------
-   TIMER I WYNIKI
-------------------------- */
+/* TIMER I WYNIKI */
 
 const STORAGE_KEY = "wojteks-timer-complete-v4";
 let solves = [];
+
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
   solves = Array.isArray(saved) ? saved : [];
@@ -396,9 +252,6 @@ let running = false;
 let startTime = 0;
 let elapsed = 0;
 let frame = null;
-let readyTimeout = null;
-let touchReady = false;
-let touchPointer = null;
 let pendingPenalty = 0;
 let pendingDNF = false;
 let currentScramble = "";
@@ -412,9 +265,7 @@ function formatTime(ms) {
   const seconds = ms / 1000;
   const minutes = Math.floor(seconds / 60);
   const remainder = seconds - minutes * 60;
-  if (minutes > 0) {
-    return `${minutes}:${remainder.toFixed(2).padStart(5, "0")}`;
-  }
+  if (minutes > 0) return `${minutes}:${remainder.toFixed(2).padStart(5,"0")}`;
   return seconds.toFixed(2);
 }
 
@@ -437,19 +288,19 @@ function updateTimer() {
 
 function startTimer() {
   if (running) return;
-  clearTimeout(readyTimeout);
-  touchReady = false;
   running = true;
   startTime = performance.now();
   timerDisplay.classList.remove("ready");
   timerDisplay.classList.add("running");
   touchButton.textContent = "STOP";
   touchButton.classList.remove("ready");
+  document.getElementById("timerHint").textContent = "Timer działa!";
   updateTimer();
 }
 
 function stopTimer() {
   if (!running) return;
+
   running = false;
   cancelAnimationFrame(frame);
   elapsed = performance.now() - startTime;
@@ -470,37 +321,137 @@ function stopTimer() {
   pendingPenalty = 0;
   pendingDNF = false;
   saveSolves();
+
   touchButton.textContent = "PRZYTRZYMAJ, ABY STARTOWAĆ";
   document.getElementById("timerHint").textContent = "Ułożenie zapisane!";
+  recordAttackSolve(result);
 }
 
 function resetTimer() {
   running = false;
   cancelAnimationFrame(frame);
-  clearTimeout(readyTimeout);
-  touchReady = false;
   elapsed = 0;
   pendingPenalty = 0;
   pendingDNF = false;
-  timerDisplay.classList.remove("running", "ready");
+  timerDisplay.classList.remove("running","ready");
   showTimer(0);
   touchButton.textContent = "PRZYTRZYMAJ, ABY STARTOWAĆ";
   touchButton.classList.remove("ready");
 }
 
-function keyboardHandler(event) {
-  if (event.code !== "Space") return;
-  if (event.repeat) return;
-  if (event.target && ["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(event.target.tagName)) return;
+/* SPACJA: przytrzymanie przygotowuje, puszczenie uruchamia */
+
+let spaceHeld = false;
+let spaceReady = false;
+let spaceReadyTimeout = null;
+
+document.addEventListener("keydown", event => {
+  if (event.code !== "Space" || event.repeat) return;
+  if (event.target && ["INPUT","SELECT","TEXTAREA","BUTTON"].includes(event.target.tagName)) return;
+
   event.preventDefault();
 
   if (running) {
     stopTimer();
-  } else {
-    startTimer();
+    return;
   }
+
+  if (spaceHeld) return;
+
+  spaceHeld = true;
+  spaceReady = false;
+  timerDisplay.classList.add("ready");
+
+  document.getElementById("timerHint").textContent = "Trzymaj spację...";
+
+  spaceReadyTimeout = setTimeout(() => {
+    spaceReady = true;
+    document.getElementById("timerHint").textContent = "Puść spację, aby rozpocząć!";
+  }, 300);
+});
+
+document.addEventListener("keyup", event => {
+  if (event.code !== "Space" || !spaceHeld) return;
+
+  event.preventDefault();
+  spaceHeld = false;
+  clearTimeout(spaceReadyTimeout);
+  timerDisplay.classList.remove("ready");
+
+  if (spaceReady && !running) startTimer();
+
+  spaceReady = false;
+});
+
+window.addEventListener("blur", () => {
+  spaceHeld = false;
+  spaceReady = false;
+  clearTimeout(spaceReadyTimeout);
+  timerDisplay.classList.remove("ready");
+});
+
+/* PRZYCISK DOTYKOWY */
+
+let touchPointer = null;
+let touchReady = false;
+let touchReadyTimeout = null;
+
+touchButton.addEventListener("pointerdown", event => {
+  event.preventDefault();
+
+  if (running) {
+    stopTimer();
+    return;
+  }
+
+  if (touchPointer !== null) return;
+
+  touchPointer = event.pointerId;
+  try { touchButton.setPointerCapture(event.pointerId); } catch {}
+
+  touchReady = false;
+  touchButton.textContent = "TRZYMAJ...";
+
+  touchReadyTimeout = setTimeout(() => {
+    touchReady = true;
+    touchButton.classList.add("ready");
+    touchButton.textContent = "PUŚĆ, ABY STARTOWAĆ";
+    timerDisplay.classList.add("ready");
+  }, 300);
+});
+
+function releaseTouch(event) {
+  if (touchPointer === null || event.pointerId !== touchPointer) return;
+
+  clearTimeout(touchReadyTimeout);
+  touchPointer = null;
+
+  if (touchReady && !running) {
+    startTimer();
+  } else if (!running) {
+    touchButton.textContent = "PRZYTRZYMAJ, ABY STARTOWAĆ";
+    touchButton.classList.remove("ready");
+    timerDisplay.classList.remove("ready");
+  }
+
+  touchReady = false;
 }
-document.addEventListener("keydown", keyboardHandler);
+
+touchButton.addEventListener("pointerup", releaseTouch);
+touchButton.addEventListener("pointercancel", releaseTouch);
+
+touchButton.addEventListener("lostpointercapture", event => {
+  if (touchPointer === event.pointerId) {
+    clearTimeout(touchReadyTimeout);
+    touchPointer = null;
+    touchReady = false;
+    if (!running) {
+      touchButton.textContent = "PRZYTRZYMAJ, ABY STARTOWAĆ";
+      touchButton.classList.remove("ready");
+      timerDisplay.classList.remove("ready");
+    }
+  }
+});
 
 document.getElementById("plusTwo").addEventListener("click", () => {
   if (running) return;
@@ -520,62 +471,10 @@ document.getElementById("dnfButton").addEventListener("click", () => {
 
 document.getElementById("resetTimer").addEventListener("click", resetTimer);
 
-/* Przycisk dotykowy: przytrzymanie przygotowuje timer,
-   puszczenie uruchamia go, kolejne dotknięcie zatrzymuje. */
-touchButton.addEventListener("pointerdown", event => {
-  event.preventDefault();
-  if (running) {
-    stopTimer();
-    return;
-  }
-  if (touchPointer !== null) return;
-  touchPointer = event.pointerId;
-  try { touchButton.setPointerCapture(event.pointerId); } catch {}
-  touchReady = false;
-  touchButton.textContent = "TRZYMAJ...";
-  readyTimeout = setTimeout(() => {
-    touchReady = true;
-    touchButton.classList.add("ready");
-    touchButton.textContent = "PUŚĆ, ABY STARTOWAĆ";
-    timerDisplay.classList.add("ready");
-  }, 300);
-});
+/* SCRAMBLE GENERATOR */
 
-function releaseTouch(event) {
-  if (touchPointer === null || event.pointerId !== touchPointer) return;
-  clearTimeout(readyTimeout);
-  touchPointer = null;
-
-  if (touchReady && !running) {
-    startTimer();
-  } else if (!running) {
-    touchButton.textContent = "PRZYTRZYMAJ, ABY STARTOWAĆ";
-    touchButton.classList.remove("ready");
-    timerDisplay.classList.remove("ready");
-  }
-  touchReady = false;
-}
-touchButton.addEventListener("pointerup", releaseTouch);
-touchButton.addEventListener("pointercancel", releaseTouch);
-touchButton.addEventListener("lostpointercapture", event => {
-  if (touchPointer === event.pointerId) {
-    clearTimeout(readyTimeout);
-    touchPointer = null;
-    touchReady = false;
-    if (!running) {
-      touchButton.textContent = "PRZYTRZYMAJ, ABY STARTOWAĆ";
-      touchButton.classList.remove("ready");
-      timerDisplay.classList.remove("ready");
-    }
-  }
-});
-
-/* -------------------------
-   SCRAMBLE GENERATOR
-------------------------- */
-
-const faces = ["U", "D", "R", "L", "F", "B"];
-const suffixes = ["", "'", "2"];
+const faces = ["U","D","R","L","F","B"];
+const suffixes = ["","'","2"];
 
 function randomChoice(array) {
   return array[Math.floor(Math.random() * array.length)];
@@ -583,48 +482,41 @@ function randomChoice(array) {
 
 function generateScramble(type) {
   if (type === "pyraminx") {
-    const moves = ["U", "L", "R", "B"];
-    return Array.from({length: 11}, () =>
-      randomChoice(moves) + randomChoice(["", "'"])
+    return Array.from({length:11}, () =>
+      randomChoice(["U","L","R","B"]) + randomChoice(["","'"])
     ).join(" ");
   }
 
   if (type === "skewb") {
-    const moves = ["R", "L", "U", "B"];
-    return Array.from({length: 11}, () =>
-      randomChoice(moves) + randomChoice(["", "'"])
+    return Array.from({length:11}, () =>
+      randomChoice(["R","L","U","B"]) + randomChoice(["","'"])
     ).join(" ");
   }
 
   if (type === "megaminx") {
     const groups = [];
-    for (let i = 0; i < 7; i++) {
-      groups.push(
-        Array.from({length: 10}, () =>
-          randomChoice(["R++", "R--", "D++", "D--", "U"])
-        ).join(" ")
-      );
+    for (let i=0;i<7;i++) {
+      groups.push(Array.from({length:10}, () =>
+        randomChoice(["R++","R--","D++","D--","U"])
+      ).join(" "));
     }
     return groups.join(" / ");
   }
 
   const size = Number(type);
-  const length = size === 2 ? 11 : size === 3 ? 20 : size === 4 ? 40 : size * 10;
+  const length = size === 2 ? 11 : size === 3 ? 20 : size === 4 ? 40 : size*10;
   const moves = [];
   let previousFace = "";
   let previousAxis = "";
 
   while (moves.length < length) {
-    let face = randomChoice(faces);
-    const axis = "UD".includes(face) ? "UD" :
-                 "RL".includes(face) ? "RL" : "FB";
-
+    const face = randomChoice(faces);
+    const axis = "UD".includes(face) ? "UD" : "RL".includes(face) ? "RL" : "FB";
     if (face === previousFace || axis === previousAxis) continue;
 
     let move = face;
     if (size >= 4 && Math.random() > .55) move += "w";
     move += randomChoice(suffixes);
-
     moves.push(move);
     previousFace = face;
     previousAxis = axis;
@@ -637,13 +529,12 @@ function newScramble() {
   currentScramble = generateScramble(document.getElementById("cubeType").value);
   document.getElementById("scramble").textContent = currentScramble;
 }
-document.getElementById("newScramble").addEventListener("click", newScramble);
-document.getElementById("cubeType").addEventListener("change", newScramble);
+
+document.getElementById("newScramble").addEventListener("click",newScramble);
+document.getElementById("cubeType").addEventListener("change",newScramble);
 newScramble();
 
-/* -------------------------
-   HISTORIA I STATYSTYKI
-------------------------- */
+/* STATYSTYKI */
 
 function resultValue(solve) {
   if (solve.dnf) return Infinity;
@@ -652,54 +543,55 @@ function resultValue(solve) {
 
 function visibleTime(solve) {
   if (solve.dnf) return "DNF";
-  return formatTime(solve.time + (solve.penalty || 0)) +
-    (solve.penalty ? " (+2)" : "");
+  return formatTime(solve.time + (solve.penalty || 0)) + (solve.penalty ? " (+2)" : "");
 }
 
 function averageOf(count) {
   if (solves.length < count) return null;
-  const group = solves.slice(0, count);
-  const values = group.map(resultValue).sort((a,b) => a-b);
+  const values = solves.slice(0,count).map(resultValue).sort((a,b)=>a-b);
+
   if (values.includes(Infinity)) {
-    if (count === 5 || count === 12) {
-      values.pop();
-      values.shift();
-      const remaining = values.filter(Number.isFinite);
-      if (remaining.length !== count - 2) return null;
-      return remaining.reduce((a,b) => a+b, 0) / remaining.length;
-    }
-    return null;
+    values.pop();
+    values.shift();
+    const remaining = values.filter(Number.isFinite);
+    if (remaining.length !== count-2) return null;
+    return remaining.reduce((a,b)=>a+b,0)/remaining.length;
   }
-  const trimmed = values.slice(1, -1);
-  return trimmed.reduce((a,b) => a+b, 0) / trimmed.length;
+
+  const trimmed = values.slice(1,-1);
+  return trimmed.reduce((a,b)=>a+b,0)/trimmed.length;
 }
 
 function renderStats() {
-  const valid = solves.filter(s => !s.dnf).map(resultValue);
+  const valid = solves.filter(s=>!s.dnf).map(resultValue);
+
   document.getElementById("statCount").textContent = solves.length;
   document.getElementById("statAverage").textContent =
     valid.length ? formatTime(valid.reduce((a,b)=>a+b,0)/valid.length) : "—";
   document.getElementById("statBest").textContent =
     valid.length ? formatTime(Math.min(...valid)) : "—";
+
   const ao5 = averageOf(5);
   const ao12 = averageOf(12);
+
   document.getElementById("statAo5").textContent = ao5 === null ? "—" : formatTime(ao5);
   document.getElementById("statAo12").textContent = ao12 === null ? "—" : formatTime(ao12);
 }
 
-function createSolveElement(solve, index) {
+function createSolveElement(solve,index) {
   const row = document.createElement("div");
   row.className = "solve";
 
   const info = document.createElement("div");
   const time = document.createElement("div");
   time.className = "solve-time";
-  time.textContent = `#${index + 1}  ${visibleTime(solve)}`;
+  time.textContent = `#${index+1}  ${visibleTime(solve)}`;
+
   const date = document.createElement("div");
   date.className = "muted";
   date.style.fontSize = "12px";
   date.textContent = new Date(solve.date).toLocaleString("pl-PL");
-  info.append(time, date);
+  info.append(time,date);
 
   const actions = document.createElement("div");
   actions.className = "solve-actions";
@@ -707,20 +599,20 @@ function createSolveElement(solve, index) {
   const scrambleButton = document.createElement("button");
   scrambleButton.className = "small-button";
   scrambleButton.textContent = "Scramble";
-  scrambleButton.addEventListener("click", () => {
+  scrambleButton.addEventListener("click",()=>{
     alert(solve.scramble || "Brak zapisanego scramble'a.");
   });
 
   const deleteButton = document.createElement("button");
   deleteButton.className = "small-button danger";
   deleteButton.textContent = "Usuń";
-  deleteButton.addEventListener("click", () => {
-    solves = solves.filter(s => s.id !== solve.id);
+  deleteButton.addEventListener("click",()=>{
+    solves = solves.filter(s=>s.id !== solve.id);
     saveSolves();
   });
 
-  actions.append(scrambleButton, deleteButton);
-  row.append(info, actions);
+  actions.append(scrambleButton,deleteButton);
+  row.append(info,actions);
   return row;
 }
 
@@ -740,18 +632,19 @@ function renderSolves() {
 
   recent.className = "solve-list";
   all.className = "solve-list";
-  solves.slice(0, 5).forEach((s, i) => recent.append(createSolveElement(s, i)));
-  solves.forEach((s, i) => all.append(createSolveElement(s, i)));
+
+  solves.slice(0,5).forEach((s,i)=>recent.append(createSolveElement(s,i)));
+  solves.forEach((s,i)=>all.append(createSolveElement(s,i)));
 }
 
-document.getElementById("clearResults").addEventListener("click", () => {
+document.getElementById("clearResults").addEventListener("click",()=>{
   if (!confirm("Czy na pewno usunąć całą historię?")) return;
   solves = [];
   saveSolves();
 });
 
-document.getElementById("exportResults").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(solves, null, 2)], {type:"application/json"});
+document.getElementById("exportResults").addEventListener("click",()=>{
+  const blob = new Blob([JSON.stringify(solves,null,2)],{type:"application/json"});
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -763,9 +656,7 @@ document.getElementById("exportResults").addEventListener("click", () => {
 renderSolves();
 renderStats();
 
-/* -------------------------
-   TIME ATTACK
-------------------------- */
+/* TIME ATTACK */
 
 let attackActive = false;
 let attackTotal = 0;
@@ -780,11 +671,11 @@ const attackMessage = document.getElementById("attackMessage");
 
 function updateAttackClock() {
   if (!attackActive) return;
-  attackTime.textContent = formatTime(attackTotal + (performance.now() - attackStart));
+  attackTime.textContent = formatTime(attackTotal + (performance.now()-attackStart));
   attackFrame = requestAnimationFrame(updateAttackClock);
 }
 
-document.getElementById("startAttack").addEventListener("click", () => {
+document.getElementById("startAttack").addEventListener("click",()=>{
   if (attackActive) return;
   attackTarget = Number(document.getElementById("attackCount").value);
   attackDone = 0;
@@ -798,14 +689,17 @@ document.getElementById("startAttack").addEventListener("click", () => {
 
 function recordAttackSolve(solve) {
   if (!attackActive) return;
+
   if (solve.dnf) {
     attackActive = false;
     cancelAnimationFrame(attackFrame);
     attackMessage.textContent = "Time Attack zakończony: DNF.";
     return;
   }
+
   attackTotal += solve.time + (solve.penalty || 0);
   attackDone++;
+
   if (attackDone >= attackTarget) {
     attackActive = false;
     cancelAnimationFrame(attackFrame);
@@ -818,7 +712,7 @@ function recordAttackSolve(solve) {
   }
 }
 
-document.getElementById("resetAttack").addEventListener("click", () => {
+document.getElementById("resetAttack").addEventListener("click",()=>{
   attackActive = false;
   cancelAnimationFrame(attackFrame);
   attackDone = 0;
@@ -828,57 +722,49 @@ document.getElementById("resetAttack").addEventListener("click", () => {
   attackMessage.textContent = "";
 });
 
-/* -------------------------
-   NAWIGACJA
-------------------------- */
+/* NAWIGACJA */
 
-document.querySelectorAll("nav button").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+document.querySelectorAll("nav button").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
     button.classList.add("active");
     document.getElementById(button.dataset.page).classList.add("active");
   });
 });
 
-/* -------------------------
-   CFOP
-------------------------- */
+/* CFOP */
 
 const DATA_BASE =
   "https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/";
 
 const CFOP_URLS = {
-  f2l: "https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-f2l.json",
-  oll: "https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-oll.json",
-  pll: "https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-pll.json"
+  f2l:"https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-f2l.json",
+  oll:"https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-oll.json",
+  pll:"https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-pll.json"
 };
 
-let cfopData = {f2l: [], oll: [], pll: []};
-let cfopLoaded = {f2l: false, oll: false, pll: false};
-let selectedCase = null;
+let cfopData = {f2l:[],oll:[],pll:[]};
+let cfopLoaded = {f2l:false,oll:false,pll:false};
 
 function expandNotation(source) {
-  let s = String(source || "").replace(/[’‘]/g, "'");
+  let s = String(source || "").replace(/[’‘]/g,"'");
   let previous;
+
   do {
     previous = s;
-    s = s.replace(/\(([^()]*)\)\s*(\d*)/g, (_, inside, n) => {
-      const count = n ? Math.min(Number(n), 20) : 1;
+    s = s.replace(/\(([^()]*)\)\s*(\d*)/g,(_,inside,n)=>{
+      const count = n ? Math.min(Number(n),20) : 1;
       return Array(count).fill(inside).join(" ");
     });
   } while (s !== previous && s.includes("("));
 
-  return s.replace(/[()]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .split(" ")
-    .filter(Boolean);
+  return s.replace(/[()]/g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean);
 }
 
 function invertMove(move) {
-  if (/2'?$/.test(move)) return move.replace(/2'?$/, "2");
-  if (move.endsWith("'")) return move.slice(0, -1);
+  if (/2'?$/.test(move)) return move.replace(/2'?$/,"2");
+  if (move.endsWith("'")) return move.slice(0,-1);
   return move + "'";
 }
 
@@ -886,8 +772,8 @@ function makeCaseScramble(notation) {
   return expandNotation(notation).reverse().map(invertMove).join(" ");
 }
 
-function getCaseName(item, index) {
-  return item.name || item.group || item.id || `Przypadek ${index + 1}`;
+function getCaseName(item,index) {
+  return item.name || item.group || item.id || `Przypadek ${index+1}`;
 }
 
 async function loadCfop(category) {
@@ -898,24 +784,22 @@ async function loadCfop(category) {
     if (!cfopLoaded[category]) {
       const response = await fetch(CFOP_URLS[category]);
       if (!response.ok) throw new Error("Nie udało się pobrać danych.");
+
       const data = await response.json();
 
-      if (Array.isArray(data)) {
-        cfopData[category] = data;
-      } else if (data && Array.isArray(data.cases)) {
-        cfopData[category] = data.cases;
-      } else if (data && typeof data === "object") {
-        cfopData[category] = Object.values(data).filter(x => x && typeof x === "object");
-      } else {
-        cfopData[category] = [];
-      }
+      if (Array.isArray(data)) cfopData[category] = data;
+      else if (data && Array.isArray(data.cases)) cfopData[category] = data.cases;
+      else if (data && typeof data === "object") {
+        cfopData[category] = Object.values(data).filter(x=>x && typeof x==="object");
+      } else cfopData[category] = [];
+
       cfopLoaded[category] = true;
     }
 
     status.textContent = `Załadowano ${cfopData[category].length} przypadków.`;
     renderCfopList(category);
   } catch (error) {
-    status.textContent = "Nie udało się załadować CFOP. Sprawdź połączenie z internetem i odśwież stronę.";
+    status.textContent = "Nie udało się załadować CFOP. Sprawdź internet i odśwież stronę.";
     console.error(error);
   }
 }
@@ -925,34 +809,37 @@ function renderCfopList(category) {
   list.replaceChildren();
   document.getElementById("caseDetail").replaceChildren();
 
-  cfopData[category].forEach((item, index) => {
+  cfopData[category].forEach((item,index)=>{
     const button = document.createElement("button");
     button.className = "case-button";
-    button.textContent = getCaseName(item, index);
-    button.addEventListener("click", () => {
-      document.querySelectorAll(".case-button").forEach(b => b.classList.remove("selected"));
+    button.textContent = getCaseName(item,index);
+
+    button.addEventListener("click",()=>{
+      document.querySelectorAll(".case-button").forEach(b=>b.classList.remove("selected"));
       button.classList.add("selected");
-      renderCaseDetail(item, index, category);
+      renderCaseDetail(item,index);
     });
+
     list.append(button);
   });
 }
 
-function renderCaseDetail(item, index, category) {
+function renderCaseDetail(item,index) {
   const detail = document.getElementById("caseDetail");
   detail.replaceChildren();
 
   const heading = document.createElement("h3");
-  heading.textContent = getCaseName(item, index);
+  heading.textContent = getCaseName(item,index);
   detail.append(heading);
 
   const imagePath = typeof item.image === "string" ? item.image : "";
+
   if (imagePath.startsWith("./assets/") && !imagePath.includes("..")) {
     const image = document.createElement("img");
     image.id = "caseImage";
-    image.alt = `Ilustracja przypadku ${getCaseName(item, index)}`;
-    image.src = DATA_BASE + imagePath.replace(/^\.\//, "");
-    image.onerror = () => {
+    image.alt = `Ilustracja przypadku ${getCaseName(item,index)}`;
+    image.src = DATA_BASE + imagePath.replace(/^\.\//,"");
+    image.onerror = ()=>{
       image.alt = "Nie udało się załadować ilustracji tego przypadku.";
       image.style.display = "none";
     };
@@ -980,13 +867,7 @@ function renderCaseDetail(item, index, category) {
   algorithm.className = "algorithm-box";
   algorithm.textContent = item.notation || "Brak algorytmu.";
 
-  detail.append(
-    scrambleTitle,
-    scrambleBox,
-    note,
-    algorithmTitle,
-    algorithm
-  );
+  detail.append(scrambleTitle,scrambleBox,note,algorithmTitle,algorithm);
 
   if (item.notation_alternative) {
     const altTitle = document.createElement("div");
@@ -996,42 +877,28 @@ function renderCaseDetail(item, index, category) {
     const alt = document.createElement("div");
     alt.className = "algorithm-box";
     alt.textContent = item.notation_alternative;
-    detail.append(altTitle, alt);
+    detail.append(altTitle,alt);
   }
 }
 
-document.getElementById("cfopCategory").addEventListener("change", event => {
-  selectedCase = null;
+document.getElementById("cfopCategory").addEventListener("change",event=>{
   loadCfop(event.target.value);
 });
 
 loadCfop("f2l");
 
-/* -------------------------
-   PODŁĄCZENIE TIME ATTACK
-------------------------- */
-
-const originalStopTimer = stopTimer;
-stopTimer = function() {
-  if (!running) return;
-  originalStopTimer();
-  if (lastSolve) recordAttackSolve(lastSolve);
-};
-
-/* -------------------------
-   ŚNIEG
-------------------------- */
+/* ŚNIEG */
 
 const snowContainer = document.getElementById("snow");
 
-for (let i = 0; i < 65; i++) {
+for (let i=0;i<65;i++) {
   const flake = document.createElement("div");
   flake.className = "snowflake";
   flake.textContent = "❄";
-  flake.style.left = Math.random() * 100 + "%";
-  flake.style.fontSize = (8 + Math.random() * 13) + "px";
-  flake.style.animationDuration = (7 + Math.random() * 12) + "s";
-  flake.style.animationDelay = (-Math.random() * 15) + "s";
+  flake.style.left = Math.random()*100+"%";
+  flake.style.fontSize = (8+Math.random()*13)+"px";
+  flake.style.animationDuration = (7+Math.random()*12)+"s";
+  flake.style.animationDelay = (-Math.random()*15)+"s";
   snowContainer.append(flake);
 }
 </script>
