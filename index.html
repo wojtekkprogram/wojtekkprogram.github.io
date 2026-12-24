@@ -3,189 +3,160 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wojtek's Timer 🎄</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wojtek's Timer</title>
 <style>
 :root {
-  --bg:#101010;
-  --panel:#1c1c1c;
-  --panel2:#282828;
-  --orange:#ff7900;
-  --text:#f5f5f5;
-  --muted:#aaa;
-  --border:#383838;
+  --bg: #101010;
+  --panel: #1c1c1c;
+  --panel2: #252525;
+  --orange: #ff7900;
+  --text: #f5f5f5;
+  --muted: #aaa;
+  --green: #55dc83;
+  --red: #ff5555;
 }
-*{box-sizing:border-box}
+* { box-sizing: border-box; }
 body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  overflow-x:hidden;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  text-align: center;
 }
 header {
-  text-align:center;
-  padding:22px 10px;
-  background:#181818;
-  border-bottom:2px solid var(--orange);
-  position:relative;
-  z-index:2;
+  padding: 22px 12px;
+  background: #191919;
+  border-bottom: 3px solid var(--orange);
 }
-header h1 {
-  color:var(--orange);
-  margin:0;
-  font-size:30px;
+h1 {
+  margin: 0;
+  color: var(--orange);
+  font-size: clamp(26px, 5vw, 40px);
 }
-header p{color:var(--muted);margin:7px}
-nav {
-  display:flex;
-  justify-content:center;
-  gap:8px;
-  padding:14px;
-  flex-wrap:wrap;
-  position:relative;
-  z-index:2;
-}
-button,select,input {
-  background:var(--panel2);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:11px 14px;
-  font-size:15px;
-}
-button{cursor:pointer}
-button:hover{border-color:var(--orange)}
-button.active {
-  background:var(--orange);
-  color:#111;
-  font-weight:bold;
-}
-button.danger{border-color:#e44}
+.subtitle { color: var(--muted); margin-top: 7px; }
 main {
-  max-width:1000px;
-  margin:auto;
-  padding:15px;
-  position:relative;
-  z-index:1;
+  width: min(950px, 94%);
+  margin: 24px auto;
 }
-.page{display:none}
-.page.active{display:block}
 .panel {
-  background:rgba(28,28,28,.94);
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:18px;
-  margin-bottom:15px;
-  backdrop-filter:blur(4px);
+  background: var(--panel);
+  border: 1px solid #333;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 17px;
 }
-h2,h3{color:var(--orange)}
-h2{margin-top:0}
-.row {
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  gap:9px;
-  flex-wrap:wrap;
+select, button {
+  background: var(--panel2);
+  color: white;
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 15px;
 }
-.scramble {
-  text-align:center;
-  color:#ff9b38;
-  font-size:21px;
-  line-height:1.7;
-  overflow-wrap:anywhere;
-  margin:22px 0;
+button { cursor: pointer; }
+button:hover { border-color: var(--orange); }
+button.active, button.primary {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #111;
+  font-weight: bold;
 }
-.timer {
-  font-size:clamp(65px,15vw,120px);
-  text-align:center;
-  font-weight:bold;
-  font-variant-numeric:tabular-nums;
-  margin:30px 0;
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
-.timer.ready{color:#39e879}
-.muted{color:var(--muted)}
+#scramble {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(17px, 3vw, 23px);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: #fff;
+  padding: 10px;
+}
+#timer {
+  font-size: clamp(65px, 16vw, 120px);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  margin: 22px 0;
+  color: white;
+  user-select: none;
+}
+#timer.ready { color: var(--green); }
+#timer.running { color: var(--orange); }
+#timer.holding { color: var(--green); }
+.hint { color: var(--muted); font-size: 13px; }
 .stats {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
-  gap:10px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
 }
 .stat {
-  background:var(--panel2);
-  padding:13px;
-  border-radius:9px;
-  text-align:center;
+  background: var(--panel2);
+  border-radius: 10px;
+  padding: 14px 5px;
 }
 .stat strong {
-  display:block;
-  color:var(--orange);
-  font-size:22px;
-  margin-top:7px;
+  display: block;
+  color: var(--orange);
+  font-size: 23px;
+  margin-top: 6px;
 }
-.list{line-height:2;overflow-wrap:anywhere}
-.case {
-  background:var(--panel2);
-  border-radius:9px;
-  padding:13px;
-  margin:10px 0;
+.stat span { color: var(--muted); font-size: 13px; }
+h2 { color: var(--orange); font-size: 21px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
 }
-.attacktime {
-  font-size:65px;
-  text-align:center;
-  font-weight:bold;
-  margin:20px;
+th, td {
+  padding: 10px 5px;
+  border-bottom: 1px solid #393939;
 }
+th { color: var(--orange); }
+td { font-variant-numeric: tabular-nums; }
+.solve-actions { display: flex; justify-content: center; gap: 5px; }
+.solve-actions button { padding: 5px 8px; font-size: 12px; }
+.danger { color: var(--red); }
+footer { color: #777; padding: 20px; font-size: 13px; }
 #snow {
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:10;
-  overflow:hidden;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 20;
 }
 .snowflake {
-  position:absolute;
-  top:-30px;
-  color:white;
-  opacity:.8;
-  user-select:none;
-  animation:fall linear infinite;
-  text-shadow:0 0 7px #fff;
+  position: absolute;
+  top: -35px;
+  color: white;
+  text-shadow: 0 0 7px white;
+  animation: snowfall linear infinite;
 }
-@keyframes fall {
-  0% {transform:translate3d(0,-30px,0) rotate(0deg)}
-  50% {transform:translate3d(35px,50vh,0) rotate(180deg)}
-  100% {transform:translate3d(-25px,105vh,0) rotate(360deg)}
+@keyframes snowfall {
+  0% { transform: translate3d(0,-35px,0) rotate(0deg); }
+  50% { transform: translate3d(35px,50vh,0) rotate(180deg); }
+  100% { transform: translate3d(-25px,110vh,0) rotate(360deg); }
 }
-.lights {
-  height:12px;
-  background:repeating-linear-gradient(
-    90deg,
-    transparent 0 20px,
-    #333 20px 22px
-  );
-  position:relative;
+.tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
 }
-.lights:after {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:radial-gradient(circle,#ff4747 0 4px,transparent 5px) 0 0/55px 15px,
-             radial-gradient(circle,#ffe34a 0 4px,transparent 5px) 27px 0/55px 15px,
-             radial-gradient(circle,#48d875 0 4px,transparent 5px) 13px 0/55px 15px;
-}
-footer {
-  text-align:center;
-  color:var(--muted);
-  padding:25px;
-}
-[hidden]{display:none!important}
-@media(max-width:600px){
-  .panel{padding:13px}
-  .scramble{font-size:18px}
-  nav button{flex:1}
-}
-@media(prefers-reduced-motion:reduce){
-  .snowflake{animation:none}
+.hidden { display: none !important; }
+@media(max-width:600px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .panel { padding: 13px; }
+  th, td { font-size: 13px; }
 }
 </style>
 </head>
@@ -194,581 +165,529 @@ footer {
 <div id="snow"></div>
 
 <header>
-  <div class="lights"></div>
-  <h1>🎄 WOJTEK'S TIMER 🎄</h1>
-  <p>Speedcubing Timer · Algorithm Trainer · Time Attack</p>
-  <div class="lights"></div>
+  <h1>🎄 Wojtek's Timer 🎄</h1>
+  <div class="subtitle">Your personal speedcubing timer</div>
 </header>
 
-<nav>
-  <button class="active" data-page="timerPage">⏱ Timer</button>
-  <button data-page="learnPage">📚 Algorytmy</button>
-  <button data-page="attackPage">🔥 Time Attack</button>
-</nav>
-
 <main>
-
-<section id="timerPage" class="page active">
-  <div class="panel">
-    <div class="row">
-      <select id="cube">
-        <option value="3x3">3×3</option>
-        <option value="2x2">2×2</option>
-        <option value="4x4">4×4</option>
-      </select>
-      <button id="newScramble" class="active">Nowy scramble</button>
-    </div>
-
-    <div id="scramble" class="scramble">Ładowanie...</div>
-    <div id="timer" class="timer">0.00</div>
-
-    <p class="muted" style="text-align:center">
-      Przytrzymaj SPACJĘ przez 300 ms, aby przygotować timer.
-      Puść, aby rozpocząć. Naciśnij ponownie, aby zatrzymać.
-    </p>
-
-    <div class="row">
-      <button id="manualStart" class="active">Start / Stop</button>
-      <button id="resetTimer">Reset</button>
-    </div>
+  <div class="tabs">
+    <button class="active" data-tab="timerPage">Timer</button>
+    <button data-tab="statsPage">Statystyki</button>
+    <button data-tab="attackPage">Time Attack</button>
+    <button data-tab="learnPage">Nauka</button>
   </div>
 
-  <div class="panel">
-    <h2>Statystyki</h2>
-    <div class="stats">
-      <div class="stat">Ostatni czas<strong id="lastTime">—</strong></div>
-      <div class="stat">PB<strong id="pb">—</strong></div>
-      <div class="stat">Ao5<strong id="ao5">—</strong></div>
-      <div class="stat">Ao100<strong id="ao100">—</strong></div>
+  <section id="timerPage">
+    <div class="panel">
+      <div class="controls">
+        <label for="puzzle">Kostka:</label>
+        <select id="puzzle">
+          <option value="2">2×2</option>
+          <option value="3" selected>3×3</option>
+          <option value="4">4×4</option>
+        </select>
+        <button id="newScramble" class="primary">Nowy scramble</button>
+      </div>
+      <div id="scramble">Ładowanie scrambla...</div>
+      <div id="timer">0.00</div>
+      <div class="hint" id="timerHint">
+        Przytrzymaj SPACJĘ przez 300 ms, aby przygotować timer. Puść, aby wystartować.
+        Naciśnij SPACJĘ ponownie, aby zatrzymać.
+      </div>
     </div>
-  </div>
 
-  <div class="panel">
-    <h2>Historia</h2>
-    <div class="row">
-      <button id="plusTwo">+2</button>
-      <button id="dnf" class="danger">DNF</button>
-      <button id="clearHistory">Wyczyść historię</button>
+    <div class="panel">
+      <h2>Ostatnie statystyki</h2>
+      <div class="stats">
+        <div class="stat"><span>Ostatni czas</span><strong id="lastTime">—</strong></div>
+        <div class="stat"><span>Ao5</span><strong id="ao5">—</strong></div>
+        <div class="stat"><span>Ao100</span><strong id="ao100">—</strong></div>
+        <div class="stat"><span>Personal Best</span><strong id="pb">—</strong></div>
+      </div>
     </div>
-    <div id="solveHistory" class="list muted">Brak wyników.</div>
-  </div>
-</section>
 
-<section id="learnPage" class="page">
-  <div class="panel">
-    <h2>Nauka algorytmów</h2>
-    <div class="row">
-      <select id="learnType">
-        <option value="OLL">OLL</option>
-        <option value="PLL">PLL</option>
-        <option value="F2L">F2L</option>
-      </select>
-      <input id="caseSearch" placeholder="Szukaj przypadku...">
+    <div class="panel">
+      <h2>Historia ułożeń</h2>
+      <div class="controls">
+        <button id="clearHistory" class="danger">Wyczyść historię</button>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Czas</th><th>Scramble</th><th>Kara</th><th>Akcje</th></tr></thead>
+        <tbody id="history"></tbody>
+      </table>
+      <p class="hint">Kliknij +2 lub DNF, aby zmienić wynik danego ułożenia.</p>
     </div>
-    <p id="learnStatus" class="muted">Ładowanie bazy...</p>
-    <div id="caseList"></div>
-  </div>
-</section>
+  </section>
 
-<section id="attackPage" class="page">
-  <div class="panel">
-    <h2>Time Attack</h2>
-    <div class="row">
-      <select id="attackType">
-        <option value="OLL">OLL</option>
-        <option value="PLL">PLL</option>
-        <option value="F2L">F2L</option>
-      </select>
-      <button id="drawCase" class="active">Losuj przypadek</button>
-      <button id="showAlg">Pokaż algorytm</button>
+  <section id="statsPage" class="hidden">
+    <div class="panel">
+      <h2>Statystyki sesji</h2>
+      <div class="stats">
+        <div class="stat"><span>Liczba ułożeń</span><strong id="totalSolves">0</strong></div>
+        <div class="stat"><span>Średnia</span><strong id="average">—</strong></div>
+        <div class="stat"><span>Najlepszy czas</span><strong id="best">—</strong></div>
+        <div class="stat"><span>Najgorszy czas</span><strong id="worst">—</strong></div>
+      </div>
     </div>
-    <h3 id="attackName">Wylosuj przypadek</h3>
-    <div id="attackScramble" class="scramble">—</div>
-    <div class="row">
-      <button id="copyAttackScramble">Kopiuj scramble</button>
+    <div class="panel">
+      <h2>Wyniki według kostki</h2>
+      <div id="puzzleStats"></div>
     </div>
-    <div id="attackTime" class="attacktime">0.00</div>
-    <div class="row">
-      <button id="attackStart" class="active">Start / Stop</button>
-      <button id="attackReset">Reset</button>
+  </section>
+
+  <section id="attackPage" class="hidden">
+    <div class="panel">
+      <h2>⚡ Time Attack</h2>
+      <p class="hint">Wybierz limit ułożeń i sprawdź, ile uda Ci się zrobić.</p>
+      <div class="controls">
+        <select id="attackLength">
+          <option value="5">5 ułożeń</option>
+          <option value="10">10 ułożeń</option>
+          <option value="20">20 ułożeń</option>
+        </select>
+        <button id="startAttack" class="primary">Rozpocznij Time Attack</button>
+      </div>
+      <h2 id="attackProgress">Gotowy?</h2>
+      <div id="attackResult">—</div>
+      <button id="resetAttack">Zakończ / Resetuj</button>
     </div>
-    <p id="attackHint" class="muted" style="text-align:center">
-      Wylosuj przypadek, aby zacząć.
-    </p>
-    <div id="attackAlgorithm" hidden></div>
-  </div>
+  </section>
 
-  <div class="panel">
-    <h2>Statystyki Time Attack</h2>
-    <div id="attackStats" class="stats"></div>
-  </div>
-
-  <div class="panel">
-    <h2>Ostatnie próby</h2>
-    <div id="attackHistory" class="list muted">Brak prób.</div>
-  </div>
-</section>
-
+  <section id="learnPage" class="hidden">
+    <div class="panel">
+      <h2>📚 Nauka speedcubingu</h2>
+      <p>Wybierz temat, którego chcesz się uczyć.</p>
+      <div class="controls">
+        <button class="learnButton active" data-learn="f2l">F2L</button>
+        <button class="learnButton" data-learn="oll">OLL</button>
+        <button class="learnButton" data-learn="pll">PLL</button>
+      </div>
+      <div id="learnContent">
+        <h2>F2L</h2>
+        <p>F2L polega na jednoczesnym układaniu narożnika i krawędzi w jednej parze.</p>
+        <p>Ćwicz rozpoznawanie par i staraj się ograniczać obracanie całej kostki.</p>
+      </div>
+      <p class="hint">To krótkie wskazówki do nauki, a nie pełna baza algorytmów.</p>
+    </div>
+  </section>
 </main>
 
-<footer>🎅 Wesołych Świąt i szybkiego układania! 🎄</footer>
+<footer>Wojtek's Timer • Powodzenia w układaniu! 🎄</footer>
 
 <script>
+"use strict";
+
+// ---------- ZAPIS DANYCH ----------
+const STORAGE_KEY = "wojteks-timer-complete-v1";
+
+let solves = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  solves = Array.isArray(saved) ? saved : [];
+} catch {
+  solves = [];
+}
+
+let currentScramble = "";
+let running = false;
+let holding = false;
+let holdTimeout = null;
+let startTime = 0;
+let elapsed = 0;
+let animationFrame = null;
+let currentPuzzle = "3";
+
+let attackActive = false;
+let attackTarget = 5;
+let attackCount = 0;
+let attackTimes = [];
+
 const $ = id => document.getElementById(id);
-const fmt = ms => (ms/1000).toFixed(2);
-const STORAGE = 'wojteks-solves-christmas-v1';
 
-let solves = JSON.parse(localStorage.getItem(STORAGE)||'[]');
-let running=false;
-let ready=false;
-let spaceHeld=false;
-let holdTimer=null;
-let startAt=0;
-let elapsed=0;
-let raf=null;
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(solves));
+}
 
-let attackRunning=false;
-let attackCase=null;
-let attackStartAt=0;
-let attackElapsed=0;
-let attackRaf=null;
-let attackAttempts=JSON.parse(localStorage.getItem('wojteks-attack-history')||'[]');
+function formatTime(ms) {
+  if (ms === null || ms === undefined || !Number.isFinite(ms)) return "DNF";
+  return (ms / 1000).toFixed(2);
+}
 
-let algorithms={OLL:[],PLL:[],F2L:[]};
+function getEffectiveTime(solve) {
+  if (solve.penalty === "DNF") return Infinity;
+  return solve.time + (solve.penalty === "+2" ? 2000 : 0);
+}
 
-/* ŚNIEG */
+function validTimes(list) {
+  return list
+    .filter(s => s.penalty !== "DNF")
+    .map(getEffectiveTime)
+    .filter(Number.isFinite);
+}
 
-(function createSnow(){
-  const container=$('snow');
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const count=window.innerWidth<600?24:45;
+function average(list) {
+  if (!list.length) return null;
+  const times = validTimes(list);
+  if (!times.length) return null;
+  return times.reduce((a,b) => a+b, 0) / times.length;
+}
 
-  for(let i=0;i<count;i++){
-    const flake=document.createElement('span');
-    flake.className='snowflake';
-    flake.textContent=['❄','❅','❆','•'][Math.floor(Math.random()*4)];
-    flake.style.left=Math.random()*100+'%';
-    flake.style.fontSize=(9+Math.random()*15)+'px';
-    flake.style.animationDuration=(7+Math.random()*12)+'s';
-    flake.style.animationDelay=(-Math.random()*18)+'s';
-    flake.style.opacity=(.25+Math.random()*.65);
-    container.appendChild(flake);
+function ao(list, count) {
+  if (list.length < count) return null;
+  const group = list.slice(0, count);
+  if (group.some(s => s.penalty === "DNF")) {
+    if (group.filter(s => s.penalty === "DNF").length > 1) return null;
   }
-})();
+  const times = group.map(getEffectiveTime).sort((a,b) => a-b);
+  times.shift();
+  times.pop();
+  if (times.some(t => !Number.isFinite(t))) return null;
+  return times.reduce((a,b) => a+b, 0) / times.length;
+}
 
-/* NAWIGACJA */
+// ---------- SCRAMBLE ----------
+const moves3 = ["R","L","U","D","F","B"];
+const movesWide = ["R","L","U","D","F","B"];
+const suffixes = ["", "'", "2"];
 
-document.querySelectorAll('nav button').forEach(button=>{
-  button.onclick=()=>{
-    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-    button.classList.add('active');
-    $(button.dataset.page).classList.add('active');
-  };
-});
+function makeScramble(size) {
+  const length = size === "2" ? 11 : size === "3" ? 20 : 40;
+  const faces = size === "4"
+    ? ["R","L","U","D","F","B","Rw","Lw","Uw","Dw","Fw","Bw"]
+    : moves3;
 
-/* SCRAMBLE */
+  const result = [];
+  let previousAxis = "";
 
-const faces=['R','L','U','D','F','B'];
-const suffixes=['',"'",'2'];
-const axes={R:'x',L:'x',U:'y',D:'y',F:'z',B:'z'};
+  while (result.length < length) {
+    const move = faces[Math.floor(Math.random() * faces.length)];
+    const face = move[0];
+    const axis = "RL".includes(face) ? "x" :
+                 "UD".includes(face) ? "y" : "z";
 
-function makeScramble(){
-  const cube=$('cube').value;
-  const length=cube==='2x2'?11:cube==='4x4'?40:20;
-  const moves=[];
-  let previousAxis='';
-  let previousFace='';
+    if (axis === previousAxis) continue;
+    previousAxis = axis;
 
-  while(moves.length<length){
-    const face=faces[Math.floor(Math.random()*6)];
-    if(face===previousFace||axes[face]===previousAxis)continue;
-
-    let move=face;
-    if(cube==='4x4'&&Math.random()<.4)move=face+'w';
-    move+=suffixes[Math.floor(Math.random()*3)];
-
-    moves.push(move);
-    previousFace=face;
-    previousAxis=axes[face];
+    const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+    result.push(move + suffix);
   }
-  return moves.join(' ');
+  return result.join(" ");
 }
 
-function newScramble(){
-  $('scramble').textContent=makeScramble();
-}
-$('newScramble').onclick=newScramble;
-
-/* TIMER */
-
-function saveSolves(){
-  localStorage.setItem(STORAGE,JSON.stringify(solves));
+function newScramble() {
+  currentPuzzle = $("puzzle").value;
+  currentScramble = makeScramble(currentPuzzle);
+  $("scramble").textContent = currentScramble;
 }
 
-function tick(){
-  if(!running)return;
-  elapsed=performance.now()-startAt;
-  $('timer').textContent=fmt(elapsed);
-  raf=requestAnimationFrame(tick);
-}
-
-function startTimer(){
-  running=true;
-  ready=false;
-  elapsed=0;
-  startAt=performance.now();
-  $('timer').classList.remove('ready');
-  tick();
-}
-
-function stopTimer(){
-  if(!running)return;
-  running=false;
-  cancelAnimationFrame(raf);
-  elapsed=performance.now()-startAt;
-  $('timer').textContent=fmt(elapsed);
-  solves.unshift({ms:elapsed,penalty:'',date:Date.now(),cube:$('cube').value});
-  solves=solves.slice(0,1000);
-  saveSolves();
-  renderSolves();
-}
-
-function resetTimer(){
-  running=false;
-  ready=false;
-  clearTimeout(holdTimer);
-  cancelAnimationFrame(raf);
-  elapsed=0;
-  $('timer').textContent='0.00';
-  $('timer').classList.remove('ready');
-}
-
-function keyDown(e){
-  if(e.code!=='Space'||e.repeat)return;
-  const active=document.activeElement;
-  if(active&&['INPUT','SELECT','TEXTAREA'].includes(active.tagName))return;
-
-  e.preventDefault();
-  if(spaceHeld)return;
-  spaceHeld=true;
-
-  if($('attackPage').classList.contains('active')){
-    attackToggle();
-    return;
-  }
-
-  if(running){
-    stopTimer();
-    return;
-  }
-
-  $('timer').classList.add('ready');
-  $('timer').textContent='0.00';
-
-  holdTimer=setTimeout(()=>{
-    ready=true;
-  },300);
-}
-
-function keyUp(e){
-  if(e.code!=='Space')return;
-  e.preventDefault();
-  if(!spaceHeld)return;
-  spaceHeld=false;
-
-  if($('attackPage').classList.contains('active'))return;
-
-  clearTimeout(holdTimer);
-  if(ready&&!running)startTimer();
-  ready=false;
-  $('timer').classList.remove('ready');
-}
-
-document.addEventListener('keydown',keyDown,true);
-document.addEventListener('keyup',keyUp,true);
-window.addEventListener('blur',()=>{
-  spaceHeld=false;
-  ready=false;
-  clearTimeout(holdTimer);
-  $('timer').classList.remove('ready');
-});
-
-$('manualStart').onclick=()=>{
-  if(running)stopTimer();
-  else startTimer();
-};
-$('resetTimer').onclick=resetTimer;
-
-/* STATYSTYKI */
-
-function adjusted(s){
-  if(s.penalty==='DNF')return Infinity;
-  return s.ms+(s.penalty==='+2'?2000:0);
-}
-
-function average(count){
-  const list=solves.filter(s=>s.cube===$('cube').value).slice(0,count);
-  if(list.length<count)return null;
-
-  const values=list.map(adjusted).sort((a,b)=>a-b);
-  if(count===5||count===100){
-    values.shift();
-    values.pop();
-  }
-  const valid=values.filter(Number.isFinite);
-  if(valid.length!==values.length)return null;
-  return valid.reduce((a,b)=>a+b,0)/valid.length;
-}
-
-function renderSolves(){
-  const selected=solves.filter(s=>s.cube===$('cube').value);
-  const last=selected[0];
-
-  $('lastTime').textContent=last?(last.penalty==='DNF'?'DNF':fmt(adjusted(last))):'—';
-
-  const valid=selected.filter(s=>s.penalty!=='DNF');
-  $('pb').textContent=valid.length?fmt(Math.min(...valid.map(adjusted))):'—';
-
-  const a5=average(5);
-  const a100=average(100);
-  $('ao5').textContent=a5===null?'—':fmt(a5);
-  $('ao100').textContent=a100===null?'—':fmt(a100);
-
-  $('solveHistory').innerHTML=selected.length?
-    selected.slice(0,100).map((s,i)=>{
-      const value=s.penalty==='DNF'?'DNF':fmt(adjusted(s))+(s.penalty==='+2'?' (+2)':'');
-      return `<div>${i+1}. <b>${value}</b></div>`;
-    }).join(''):'Brak wyników.';
-}
-
-$('plusTwo').onclick=()=>{
-  const s=solves.find(s=>s.cube===$('cube').value);
-  if(!s)return;
-  s.penalty=s.penalty==='+2'?'':'+2';
-  saveSolves();
-  renderSolves();
-};
-$('dnf').onclick=()=>{
-  const s=solves.find(s=>s.cube===$('cube').value);
-  if(!s)return;
-  s.penalty=s.penalty==='DNF'?'':'DNF';
-  saveSolves();
-  renderSolves();
-};
-$('clearHistory').onclick=()=>{
-  if(!confirm('Usunąć historię wybranego typu kostki?'))return;
-  solves=solves.filter(s=>s.cube!==$('cube').value);
-  saveSolves();
-  renderSolves();
-};
-$('cube').onchange=()=>{
+$("puzzle").addEventListener("change", () => {
+  currentPuzzle = $("puzzle").value;
   newScramble();
-  renderSolves();
-};
+  render();
+});
 
-/* ALGORYTMY CFOP */
+$("newScramble").addEventListener("click", newScramble);
 
-const ROOT='https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/';
-const FILES={
-  OLL:'cfop-oll.json',
-  PLL:'cfop-pll.json',
-  F2L:'cfop-f2l.json'
-};
+// ---------- TIMER ----------
+function updateTimer() {
+  if (!running) return;
+  elapsed = performance.now() - startTime;
+  $("timer").textContent = formatTime(elapsed);
+  animationFrame = requestAnimationFrame(updateTimer);
+}
 
-function normalize(item,type,i){
-  let moves=item.notation||item.algorithm||item.alg||item.moves||'';
-  if(Array.isArray(moves))moves=moves.join(' ');
-  let setup=item.setup||'';
-  if(Array.isArray(setup))setup=setup.join(' ');
-  return {
-    id:String(item.id||type+'-'+(i+1)),
-    name:String(item.name||item.title||item.case||type+' '+(i+1)),
-    moves:String(moves),
-    setup:String(setup),
-    type
+function startTimer() {
+  if (running) return;
+  running = true;
+  holding = false;
+  elapsed = 0;
+  startTime = performance.now();
+  $("timer").className = "running";
+  $("timerHint").textContent = "Timer działa! Naciśnij SPACJĘ, aby zatrzymać.";
+  updateTimer();
+}
+
+function stopTimer() {
+  if (!running) return;
+  running = false;
+  cancelAnimationFrame(animationFrame);
+  elapsed = performance.now() - startTime;
+
+  const result = {
+    id: Date.now() + Math.random(),
+    time: elapsed,
+    penalty: "",
+    scramble: currentScramble,
+    puzzle: currentPuzzle,
+    date: new Date().toISOString()
   };
+
+  solves.unshift(result);
+  save();
+  $("timer").textContent = formatTime(elapsed);
+  $("timer").className = "";
+  $("timerHint").textContent = "Ułożenie zapisane! Przygotuj się do następnego.";
+  newScramble();
+  render();
 }
 
-async function loadAlgorithms(){
-  $('learnStatus').textContent='Ładowanie algorytmów...';
+function beginHold() {
+  if (running || holding) return;
+  holding = true;
+  $("timer").className = "holding";
+  $("timerHint").textContent = "Gotowość...";
+  holdTimeout = setTimeout(() => {
+    if (!holding) return;
+    $("timer").className = "ready";
+    $("timerHint").textContent = "Puść SPACJĘ, aby wystartować!";
+  }, 300);
+}
 
-  for(const type of ['OLL','PLL','F2L']){
-    try{
-      const response=await fetch(ROOT+FILES[type]);
-      if(!response.ok)throw new Error('Błąd');
-      const data=await response.json();
-      const list=Array.isArray(data)?data:(data.cases||data.algorithms||[]);
-      algorithms[type]=list.map((x,i)=>normalize(x,type,i));
-    }catch(e){
-      algorithms[type]=[];
-    }
+function endHold() {
+  if (!holding) return;
+  holding = false;
+  clearTimeout(holdTimeout);
+  startTimer();
+}
+
+function handleKeyDown(e) {
+  if (e.code !== "Space" || e.repeat) return;
+  if (["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
+  e.preventDefault();
+
+  if (running) {
+    stopTimer();
+  } else {
+    beginHold();
   }
-
-  const total=Object.values(algorithms).reduce((n,a)=>n+a.length,0);
-  $('learnStatus').textContent=total?
-    'Załadowano '+total+' przypadków.':'Nie udało się pobrać bazy. Sprawdź internet.';
-  renderCases();
 }
 
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
+function handleKeyUp(e) {
+  if (e.code !== "Space") return;
+  e.preventDefault();
+  if (holding) endHold();
 }
 
-function renderCases(){
-  const type=$('learnType').value;
-  const search=$('caseSearch').value.toLowerCase();
-  const list=algorithms[type].filter(x=>
-    x.name.toLowerCase().includes(search)||
-    x.moves.toLowerCase().includes(search)
-  );
+document.addEventListener("keydown", handleKeyDown);
+document.addEventListener("keyup", handleKeyUp);
+window.addEventListener("blur", () => {
+  if (holding) {
+    holding = false;
+    clearTimeout(holdTimeout);
+    $("timer").className = "";
+  }
+});
 
-  $('caseList').innerHTML=list.length?list.map(x=>`
-    <div class="case">
-      <h3>${escapeHtml(x.name)}</h3>
-      <p>${escapeHtml(x.moves)}</p>
-      <button data-copy="${escapeHtml(x.moves)}">Kopiuj algorytm</button>
-      <p class="muted">${x.setup?'Dostępne pole setup — wymaga weryfikacji.':'Brak danych setup.'}</p>
-    </div>
-  `).join(''):'Brak przypadków.';
+// ---------- HISTORIA I STATYSTYKI ----------
+function render() {
+  const current = solves.filter(s => s.puzzle === currentPuzzle);
+  const last = current[0];
 
-  $('caseList').querySelectorAll('[data-copy]').forEach(b=>{
-    b.onclick=()=>copyText(b.dataset.copy);
+  $("lastTime").textContent = last
+    ? (last.penalty === "DNF" ? "DNF" :
+      formatTime(getEffectiveTime(last)) + (last.penalty === "+2" ? " (+2)" : ""))
+    : "—";
+
+  const best = validTimes(current);
+  $("pb").textContent = best.length ? formatTime(Math.min(...best)) : "—";
+
+  const a5 = ao(current, 5);
+  const a100 = ao(current, 100);
+  $("ao5").textContent = a5 === null ? "—" : formatTime(a5);
+  $("ao100").textContent = a100 === null ? "—" : formatTime(a100);
+
+  $("history").innerHTML = "";
+  current.slice(0, 100).forEach((s, i) => {
+    const tr = document.createElement("tr");
+
+    const number = document.createElement("td");
+    number.textContent = i + 1;
+
+    const time = document.createElement("td");
+    time.textContent = s.penalty === "DNF"
+      ? "DNF"
+      : formatTime(getEffectiveTime(s)) + (s.penalty === "+2" ? " (+2)" : "");
+
+    const scramble = document.createElement("td");
+    scramble.textContent = s.scramble;
+    scramble.title = s.scramble;
+
+    const penalty = document.createElement("td");
+    penalty.textContent = s.penalty || "—";
+
+    const actions = document.createElement("td");
+    const actionWrap = document.createElement("div");
+    actionWrap.className = "solve-actions";
+
+    const plus = document.createElement("button");
+    plus.textContent = "+2";
+    plus.title = "Dodaj lub usuń karę +2";
+    plus.addEventListener("click", () => {
+      s.penalty = s.penalty === "+2" ? "" : "+2";
+      save();
+      render();
+    });
+
+    const dnf = document.createElement("button");
+    dnf.textContent = "DNF";
+    dnf.title = "Przełącz DNF";
+    dnf.addEventListener("click", () => {
+      s.penalty = s.penalty === "DNF" ? "" : "DNF";
+      save();
+      render();
+    });
+
+    const del = document.createElement("button");
+    del.textContent = "×";
+    del.title = "Usuń wynik";
+    del.addEventListener("click", () => {
+      solves = solves.filter(x => x.id !== s.id);
+      save();
+      render();
+    });
+
+    actionWrap.append(plus, dnf, del);
+    actions.appendChild(actionWrap);
+    tr.append(number, time, scramble, penalty, actions);
+    $("history").appendChild(tr);
+  });
+
+  const allCurrent = current;
+  const times = validTimes(allCurrent);
+  $("totalSolves").textContent = allCurrent.length;
+  $("average").textContent = times.length
+    ? formatTime(times.reduce((a,b)=>a+b,0)/times.length) : "—";
+  $("best").textContent = times.length ? formatTime(Math.min(...times)) : "—";
+  $("worst").textContent = times.length ? formatTime(Math.max(...times)) : "—";
+
+  $("puzzleStats").innerHTML = "";
+  ["2","3","4"].forEach(p => {
+    const group = solves.filter(s => s.puzzle === p);
+    const valid = validTimes(group);
+    const line = document.createElement("p");
+    line.textContent = p + "×" + p + ": " + group.length +
+      " ułożeń • średnia: " +
+      (valid.length ? formatTime(valid.reduce((a,b)=>a+b,0)/valid.length) : "—");
+    $("puzzleStats").appendChild(line);
   });
 }
 
-async function copyText(text){
-  try{
-    await navigator.clipboard.writeText(text);
-  }catch(e){
-    $('learnStatus').textContent='Nie udało się skopiować tekstu.';
-  }
-}
+$("clearHistory").addEventListener("click", () => {
+  if (!confirm("Czy na pewno usunąć całą historię?")) return;
+  solves = [];
+  save();
+  render();
+});
 
-$('learnType').onchange=renderCases;
-$('caseSearch').oninput=renderCases;
+// ---------- ZAKŁADKI ----------
+document.querySelectorAll("[data-tab]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
 
-/* TIME ATTACK */
-
-function drawCase(){
-  const type=$('attackType').value;
-  const list=algorithms[type];
-
-  if(!list.length){
-    attackCase=null;
-    $('attackName').textContent='Brak danych.';
-    $('attackScramble').textContent='—';
-    return;
-  }
-
-  attackCase=list[Math.floor(Math.random()*list.length)];
-  $('attackName').textContent=attackCase.name+' · '+type;
-  $('attackScramble').textContent=attackCase.setup||'Brak zweryfikowanego scrambla treningowego.';
-  $('attackAlgorithm').textContent='Algorytm: '+attackCase.moves;
-  $('attackAlgorithm').hidden=true;
-  $('attackTime').textContent='0.00';
-  $('attackHint').textContent='Rozpocznij pomiar.';
-  attackElapsed=0;
-  renderAttackStats();
-}
-
-function attackTick(){
-  if(!attackRunning)return;
-  attackElapsed=performance.now()-attackStartAt;
-  $('attackTime').textContent=fmt(attackElapsed);
-  attackRaf=requestAnimationFrame(attackTick);
-}
-
-function attackToggle(){
-  if(!attackRunning){
-    if(!attackCase)drawCase();
-    if(!attackCase)return;
-    attackRunning=true;
-    attackStartAt=performance.now();
-    attackTick();
-    $('attackHint').textContent='Pomiar trwa.';
-  }else{
-    attackRunning=false;
-    cancelAnimationFrame(attackRaf);
-    attackElapsed=performance.now()-attackStartAt;
-    $('attackTime').textContent=fmt(attackElapsed);
-
-    attackAttempts.unshift({
-      name:attackCase.name,
-      type:attackCase.type,
-      ms:attackElapsed,
-      date:Date.now()
+    ["timerPage","statsPage","attackPage","learnPage"].forEach(id => {
+      $(id).classList.toggle("hidden", id !== button.dataset.tab);
     });
-    attackAttempts=attackAttempts.slice(0,500);
-    localStorage.setItem('wojteks-attack-history',JSON.stringify(attackAttempts));
-    renderAttackHistory();
-    renderAttackStats();
-    $('attackHint').textContent='Wynik zapisany!';
+  });
+});
+
+// ---------- TIME ATTACK ----------
+$("startAttack").addEventListener("click", () => {
+  attackTarget = Number($("attackLength").value);
+  attackCount = 0;
+  attackTimes = [];
+  attackActive = true;
+  $("attackProgress").textContent = "Ułożenie 0 / " + attackTarget;
+  $("attackResult").textContent = "Time Attack rozpoczęty. Wróć do zakładki Timer i układaj!";
+  $("attackPage").querySelector("h2").textContent = "⚡ Time Attack";
+});
+
+$("resetAttack").addEventListener("click", () => {
+  attackActive = false;
+  attackCount = 0;
+  attackTimes = [];
+  $("attackProgress").textContent = "Gotowy?";
+  $("attackResult").textContent = "—";
+});
+
+// ---------- NAUKA ----------
+const learnContent = {
+  f2l: `
+    <h2>F2L – First Two Layers</h2>
+    <p>F2L to układanie narożnika i krawędzi w jednej parze.</p>
+    <p><b>Wskazówka:</b> najpierw znajdź narożnik i pasującą do niego krawędź, a potem połącz je i włóż do odpowiedniego slotu.</p>
+    <p>Ćwicz powoli, starając się jak najrzadziej obracać kostkę.</p>
+  `,
+  oll: `
+    <h2>OLL – Orientation of the Last Layer</h2>
+    <p>OLL polega na ustawieniu wszystkich elementów ostatniej warstwy tak, aby jej kolor był na górze.</p>
+    <p>W metodzie CFOP istnieje 57 przypadków OLL.</p>
+    <p><b>Wskazówka:</b> zacznij od nauki 2-look OLL, a później dodawaj kolejne przypadki.</p>
+  `,
+  pll: `
+    <h2>PLL – Permutation of the Last Layer</h2>
+    <p>PLL polega na przestawieniu elementów ostatniej warstwy, gdy jej kolor jest już poprawnie skierowany.</p>
+    <p>W pełnej metodzie CFOP istnieje 21 przypadków PLL.</p>
+    <p><b>Wskazówka:</b> najpierw naucz się rozpoznawać przypadki, a dopiero potem przyspieszaj wykonywanie algorytmów.</p>
+  `
+};
+
+document.querySelectorAll(".learnButton").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".learnButton").forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
+    $("learnContent").innerHTML = learnContent[button.dataset.learn];
+  });
+});
+
+// ---------- ŚNIEG ----------
+(function createSnow() {
+  const snow = $("snow");
+  if (!snow) return;
+
+  const symbols = ["❄", "❅", "❆"];
+  for (let i = 0; i < 90; i++) {
+    const flake = document.createElement("span");
+    flake.className = "snowflake";
+    flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    flake.style.left = Math.random() * 100 + "%";
+    flake.style.fontSize = (10 + Math.random() * 17) + "px";
+    flake.style.animationDuration = (6 + Math.random() * 10) + "s";
+    flake.style.animationDelay = (-Math.random() * 15) + "s";
+    snow.appendChild(flake);
   }
-}
+})();
 
-function renderAttackStats(){
-  const type=$('attackType').value;
-  const list=attackAttempts.filter(x=>x.type===type);
-  const pb=list.length?Math.min(...list.map(x=>x.ms)):null;
-  const last5=list.slice(0,5);
+// ---------- ZAPIS WYNIKÓW TIME ATTACK ----------
+const originalStopTimer = stopTimer;
+stopTimer = function() {
+  if (!running) return;
+  const before = solves.length;
+  originalStopTimer();
 
-  let ao5=null;
-  if(last5.length===5){
-    const sorted=last5.map(x=>x.ms).sort((a,b)=>a-b);
-    ao5=(sorted[1]+sorted[2]+sorted[3])/3;
+  if (attackActive && solves.length > before) {
+    const latest = solves[0];
+    if (latest) {
+      attackTimes.push(latest.time);
+      attackCount++;
+    }
+
+    $("attackProgress").textContent =
+      "Ułożenie " + attackCount + " / " + attackTarget;
+
+    if (attackCount >= attackTarget) {
+      attackActive = false;
+      const total = attackTimes.reduce((a,b)=>a+b,0);
+      $("attackResult").textContent =
+        "Łączny czas: " + formatTime(total) +
+        " s • Średnia: " + formatTime(total / attackTimes.length) + " s";
+    }
   }
-
-  $('attackStats').innerHTML=`
-    <div class="stat">PB<strong>${pb===null?'—':fmt(pb)}</strong></div>
-    <div class="stat">Ao5<strong>${ao5===null?'—':fmt(ao5)}</strong></div>
-    <div class="stat">Próby<strong>${list.length}</strong></div>
-  `;
-}
-
-function renderAttackHistory(){
-  $('attackHistory').innerHTML=attackAttempts.length?
-    attackAttempts.slice(0,20).map((x,i)=>
-      `<div>${i+1}. ${escapeHtml(x.type)} ${escapeHtml(x.name)} — <b>${fmt(x.ms)}</b></div>`
-    ).join(''):'Brak prób.';
-}
-
-$('drawCase').onclick=drawCase;
-$('showAlg').onclick=()=>{
-  $('attackAlgorithm').hidden=!$('attackAlgorithm').hidden;
-};
-$('attackStart').onclick=attackToggle;
-$('attackReset').onclick=()=>{
-  attackRunning=false;
-  cancelAnimationFrame(attackRaf);
-  attackElapsed=0;
-  $('attackTime').textContent='0.00';
-  $('attackHint').textContent='Pomiar zresetowany.';
-};
-$('attackType').onchange=()=>{
-  attackCase=null;
-  drawCase();
-  renderAttackStats();
-  renderAttackHistory();
-};
-$('copyAttackScramble').onclick=()=>{
-  if(!attackCase||!attackCase.setup){
-    $('attackHint').textContent='Brak scrambla do skopiowania.';
-    return;
-  }
-  copyText(attackCase.setup);
-  $('attackHint').textContent='Skopiowano!';
 };
 
-/* START */
-
+// ---------- START ----------
 newScramble();
-renderSolves();
-renderAttackHistory();
-renderAttackStats();
-loadAlgorithms();
+render();
 </script>
 </body>
 </html>
