@@ -339,17 +339,35 @@ function resetTimer() {
   touchButton.classList.remove("ready");
 }
 
-/* SPACJA: przytrzymanie przygotowuje, puszczenie uruchamia */
+/* POPRAWIONA OBSŁUGA SPACJI */
 
 let spaceHeld = false;
 let spaceReady = false;
 let spaceReadyTimeout = null;
 
-document.addEventListener("keydown", event => {
-  if (event.code !== "Space" || event.repeat) return;
-  if (event.target && ["INPUT","SELECT","TEXTAREA","BUTTON"].includes(event.target.tagName)) return;
+function cancelSpaceHold() {
+  spaceHeld = false;
+  spaceReady = false;
+  clearTimeout(spaceReadyTimeout);
+  timerDisplay.classList.remove("ready");
+}
 
-  event.preventDefault();
+document.addEventListener("keydown", event => {
+  if (event.code !== "Space") return;
+
+  const target = event.target;
+  const isTyping = target &&
+    (["INPUT", "TEXTAREA"].includes(target.tagName) ||
+     target.isContentEditable);
+
+  // Blokuje przewijanie strony spacją.
+  // Listener działa w fazie capture, przed domyślną obsługą przeglądarki.
+  if (!isTyping) event.preventDefault();
+
+  if (isTyping || event.repeat) return;
+
+  // Spacja na przycisku nie obsługuje timera.
+  if (target && target.tagName === "BUTTON") return;
 
   if (running) {
     stopTimer();
@@ -366,29 +384,33 @@ document.addEventListener("keydown", event => {
 
   spaceReadyTimeout = setTimeout(() => {
     spaceReady = true;
-    document.getElementById("timerHint").textContent = "Puść spację, aby rozpocząć!";
+    document.getElementById("timerHint").textContent =
+      "Puść spację, aby rozpocząć!";
   }, 300);
-});
+
+}, true);
 
 document.addEventListener("keyup", event => {
-  if (event.code !== "Space" || !spaceHeld) return;
+  if (event.code !== "Space") return;
 
-  event.preventDefault();
-  spaceHeld = false;
-  clearTimeout(spaceReadyTimeout);
-  timerDisplay.classList.remove("ready");
+  const target = event.target;
+  const isTyping = target &&
+    (["INPUT", "TEXTAREA"].includes(target.tagName) ||
+     target.isContentEditable);
 
-  if (spaceReady && !running) startTimer();
+  if (!isTyping) event.preventDefault();
 
-  spaceReady = false;
-});
+  if (!spaceHeld) return;
 
-window.addEventListener("blur", () => {
-  spaceHeld = false;
-  spaceReady = false;
-  clearTimeout(spaceReadyTimeout);
-  timerDisplay.classList.remove("ready");
-});
+  const shouldStart = spaceReady && !running;
+
+  cancelSpaceHold();
+
+  if (shouldStart) startTimer();
+
+}, true);
+
+window.addEventListener("blur", cancelSpaceHold);
 
 /* PRZYCISK DOTYKOWY */
 
@@ -857,7 +879,7 @@ function renderCaseDetail(item,index) {
   const note = document.createElement("div");
   note.className = "scramble-note";
   note.textContent =
-    "Wykonaj ten ciąg ruchów na ułożonej kostce, aby otrzymać ustawienie treningowe. To odwrotność algorytmu z bazy, a nie oficjalny scramble WCA. W przypadku algorytmów zależnych od kontekstu ilustracja może nie odpowiadać idealnie uzyskanemu stanowi.";
+    "To odwrotność algorytmu z bazy, a nie oficjalny scramble WCA. Niektóre algorytmy mogą wymagać konkretnego ustawienia kostki, więc uzyskany przypadek może nie odpowiadać ilustracji.";
 
   const algorithmTitle = document.createElement("div");
   algorithmTitle.className = "algorithm-title";
