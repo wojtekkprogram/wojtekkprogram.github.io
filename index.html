@@ -4,135 +4,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Wojtek's Timer 🎄</title>
+<title>Wojtek's Timer</title>
 <style>
 :root {
   --bg:#101010;--panel:#1d1d1d;--orange:#ff7900;
   --text:#f5f5f5;--muted:#aaa;--green:#55dc83;
 }
-* {box-sizing:border-box}
-body {
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;text-align:center;
-}
-header {
-  background:#191919;padding:20px 10px;
-  border-bottom:3px solid var(--orange);
-}
-h1 {margin:0;color:var(--orange);font-size:clamp(27px,5vw,40px)}
-.subtitle {color:var(--muted);margin-top:7px}
-main {width:min(1000px,94%);margin:18px auto}
-.panel {
-  background:var(--panel);border:1px solid #383838;
-  border-radius:14px;padding:17px;margin-bottom:15px;
-}
-button,select,input {
-  background:#292929;color:white;border:1px solid #555;
-  border-radius:9px;padding:11px 14px;font-size:15px;
-}
-button {cursor:pointer;touch-action:manipulation}
-button:hover {border-color:var(--orange)}
-button.active,.primary {
-  background:var(--orange);color:#111;font-weight:bold;
-}
-.controls,.tabs,.algo-tabs {
-  display:flex;justify-content:center;align-items:center;
-  flex-wrap:wrap;gap:8px;
-}
-.tabs {margin-bottom:14px}
-#scramble {
-  min-height:65px;display:flex;align-items:center;
-  justify-content:center;padding:10px;
-  font-size:clamp(17px,3vw,23px);line-height:1.6;
-  overflow-wrap:anywhere;
-}
-#timer {
-  font-size:clamp(65px,16vw,120px);font-weight:bold;
-  font-variant-numeric:tabular-nums;margin:12px 0;
-  user-select:none;
-}
-#timer.ready {color:var(--green)}
-#timer.running {color:var(--orange)}
-#timer.holding {color:var(--green)}
-#touchTimer {
-  width:100%;min-height:110px;margin:12px 0;
-  background:#292929;color:white;
-  border:2px solid var(--orange);
-  border-radius:15px;font-size:24px;font-weight:bold;
-  touch-action:none;user-select:none;-webkit-user-select:none;
-  -webkit-touch-callout:none;
-}
-#touchTimer.ready {background:#164b2b;border-color:var(--green)}
-#touchTimer.running {background:#4b290f;border-color:var(--orange)}
-#touchTimer:active {filter:brightness(1.2)}
-.hint {color:var(--muted);font-size:13px;line-height:1.5}
-h2 {color:var(--orange);font-size:21px}
-.stats {display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.stat {background:#292929;border-radius:10px;padding:13px 5px}
-.stat span {color:var(--muted);font-size:13px}
-.stat strong {
-  display:block;color:var(--orange);font-size:22px;margin-top:7px
-}
-table {width:100%;border-collapse:collapse;margin-top:12px}
-th,td {padding:9px 5px;border-bottom:1px solid #393939;overflow-wrap:anywhere}
-th {color:var(--orange)}
-td {font-size:12px}
-.solve-actions {display:flex;justify-content:center;gap:4px}
-.solve-actions button {padding:6px 7px;font-size:12px}
-.hidden {display:none!important}
-.danger {color:#ff6666}
-footer {color:#777;padding:20px;font-size:13px}
-#snow {
-  position:fixed;inset:0;width:100%;height:100%;
-  pointer-events:none;overflow:hidden;z-index:99999
-}
-.snowflake {
-  position:absolute;top:-40px;display:block;color:white;
-  text-shadow:0 0 8px white,0 0 15px #bdeaff;
-  animation-name:snowfall;animation-timing-function:linear;
-  animation-iteration-count:infinite;will-change:transform
-}
-@keyframes snowfall {
-  0% {transform:translate3d(0,-40px,0) rotate(0deg)}
-  100% {transform:translate3d(45px,110vh,0) rotate(360deg)}
-}
-.algo-tabs {margin:15px 0}
-.algo-tabs button {min-width:80px}
-.algo-layout {
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);
-  gap:12px;text-align:left
-}
-.algo-list {
-  max-height:430px;overflow-y:auto;
-  background:#151515;border-radius:10px;padding:8px
-}
-.algo-item {
-  display:block;width:100%;text-align:left;
-  margin-bottom:5px;background:#242424
-}
-.algo-item.selected {border-color:var(--orange);background:#392313}
-.algo-detail {
-  background:#151515;border-radius:10px;padding:15px;min-height:230px
-}
-.algo-number {color:var(--orange);font-size:14px}
-.algo-name {font-size:22px;margin:9px 0}
-.algo-group {color:var(--muted);font-size:13px}
-.algorithm {
-  background:#292929;border:1px solid #444;border-radius:10px;
-  padding:15px;margin:12px 0;font-size:19px;
-  line-height:1.7;overflow-wrap:anywhere;
-  font-family:monospace;text-align:center
-}
-.algo-search {width:100%;margin-bottom:10px}
-.algo-nav {display:flex;gap:8px;margin-top:15px}
-.algo-nav button {flex:1}
-.algo-status {color:var(--muted);font-size:13px;margin:10px}
-@media(max-width:650px) {
-  .stats {grid-template-columns:repeat(2,1fr)}
-  .panel {padding:12px}
-  .algo-layout {grid-template-columns:1fr}
-  .algo-list {max-height:200px}
-  #touchTimer {min-height:135px;font-size:26px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;text-align:center}
+header{background:#191919;padding:20px 10px;border-bottom:3px solid var(--orange)}
+h1{margin:0;color:var(--orange);font-size:clamp(27px,5vw,40px)}
+.subtitle{color:var(--muted);margin-top:7px}
+main{width:min(1000px,94%);margin:18px auto}
+.panel{background:var(--panel);border:1px solid #383838;border-radius:14px;padding:17px;margin-bottom:15px}
+button,select,input{background:#292929;color:white;border:1px solid #555;border-radius:9px;padding:11px 14px;font-size:15px}
+button{cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--orange)}
+button.active,.primary{background:var(--orange);color:#111;font-weight:bold}
+.controls,.tabs,.algo-tabs{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}
+.tabs{margin-bottom:14px}
+#scramble{min-height:65px;display:flex;align-items:center;justify-content:center;padding:10px;font-size:clamp(17px,3vw,23px);line-height:1.6;overflow-wrap:anywhere}
+#timer{font-size:clamp(65px,16vw,120px);font-weight:bold;font-variant-numeric:tabular-nums;margin:12px 0;user-select:none}
+#timer.ready{color:var(--green)}
+#timer.running{color:var(--orange)}
+#timer.holding{color:var(--green)}
+#touchTimer{width:100%;min-height:110px;margin:12px 0;background:#292929;color:white;border:2px solid var(--orange);border-radius:15px;font-size:24px;font-weight:bold;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#touchTimer.ready{background:#164b2b;border-color:var(--green)}
+#touchTimer.running{background:#4b290f;border-color:var(--orange)}
+.hint{color:var(--muted);font-size:13px;line-height:1.5}
+h2{color:var(--orange);font-size:21px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:#292929;border-radius:10px;padding:13px 5px}
+.stat span{color:var(--muted);font-size:13px}
+.stat strong{display:block;color:var(--orange);font-size:22px;margin-top:7px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:9px 5px;border-bottom:1px solid #393939;overflow-wrap:anywhere}
+th{color:var(--orange)}
+td{font-size:12px}
+.solve-actions{display:flex;justify-content:center;gap:4px}
+.solve-actions button{padding:6px 7px;font-size:12px}
+.hidden{display:none!important}
+.danger{color:#ff6666}
+footer{color:#777;padding:20px;font-size:13px}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:99999}
+.snowflake{position:absolute;top:-40px;display:block;color:white;text-shadow:0 0 8px white,0 0 15px #bdeaff;animation-name:snowfall;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}
+@keyframes snowfall{0%{transform:translate3d(0,-40px,0) rotate(0deg)}100%{transform:translate3d(45px,110vh,0) rotate(360deg)}}
+
+/* NAUKA CFOP */
+.algo-tabs{margin:15px 0}
+.algo-tabs button{min-width:80px}
+.algo-search{width:100%;margin-bottom:12px}
+.algo-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;text-align:left}
+.algo-list{max-height:520px;overflow-y:auto;background:#151515;border-radius:10px;padding:8px}
+.algo-item{display:block;width:100%;text-align:left;margin-bottom:5px;background:#242424}
+.algo-item.selected{border-color:var(--orange);background:#392313}
+.algo-detail{background:#151515;border-radius:10px;padding:15px;min-height:300px}
+.algo-number{color:var(--orange);font-size:14px}
+.algo-name{font-size:22px;margin:9px 0}
+.algo-group{color:var(--muted);font-size:13px}
+.case-image-wrap{margin:15px auto;background:#fff;border-radius:12px;padding:12px;max-width:440px;min-height:180px;display:flex;align-items:center;justify-content:center}
+.case-image{display:block;max-width:100%;width:100%;max-height:330px;object-fit:contain}
+.image-fallback{color:#555;font-size:13px;padding:20px}
+.algorithm-title{color:var(--orange);font-weight:bold;margin:18px 0 8px}
+.algorithm{background:#292929;border:1px solid #444;border-radius:10px;padding:15px;margin:8px 0;font-size:clamp(17px,3vw,21px);line-height:1.7;overflow-wrap:anywhere;font-family:monospace;text-align:center;user-select:text}
+.algo-nav{display:flex;gap:8px;margin-top:15px}
+.algo-nav button{flex:1}
+.algo-status{color:var(--muted);font-size:13px;margin:10px}
+.algo-copy{width:100%;margin-top:12px}
+@media(max-width:650px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .panel{padding:12px}
+ .algo-layout{grid-template-columns:1fr}
+ .algo-list{max-height:210px}
+ #touchTimer{min-height:135px;font-size:26px}
+ .case-image-wrap{min-height:150px}
 }
 </style>
 </head>
@@ -168,7 +113,7 @@ footer {color:#777;padding:20px;font-size:13px}
       <div id="timer">0.00</div>
       <button id="touchTimer" type="button">PRZYTRZYMAJ, ABY STARTOWAĆ</button>
       <div class="hint" id="timerHint">
-        Telefon: przytrzymaj zielony przycisk przez 300 ms i puść.
+        Telefon: przytrzymaj przycisk przez 300 ms i puść.
         Dotknij ponownie, aby zatrzymać.
         <br>Komputer: użyj spacji.
       </div>
@@ -226,18 +171,21 @@ footer {color:#777;padding:20px;font-size:13px}
 
   <section id="learnPage" class="hidden">
     <div class="panel">
-      <h2>📚 Baza algorytmów CFOP</h2>
-      <p class="hint">Wybierz F2L, OLL lub PLL i konkretny przypadek.</p>
+      <h2>📚 Nauka CFOP</h2>
+      <p class="hint">Wybierz przypadek, obejrzyj obrazek kostki i naucz się algorytmu.</p>
+
       <div class="algo-tabs">
         <button class="active" data-algo="f2l">F2L · 41</button>
         <button data-algo="oll">OLL · 57</button>
         <button data-algo="pll">PLL · 21</button>
       </div>
+
       <input id="algoSearch" class="algo-search" type="search"
-        placeholder="Szukaj numeru, nazwy lub algorytmu...">
+        placeholder="Szukaj przypadku lub nazwy...">
+
       <div class="algo-layout">
         <div>
-          <div class="algo-status" id="algoCount">Ładowanie...</div>
+          <div class="algo-status" id="algoCount">Ładowanie algorytmów...</div>
           <div class="algo-list" id="algoList"></div>
         </div>
         <div class="algo-detail" id="algoDetail">
@@ -269,13 +217,13 @@ footer {color:#777;padding:20px;font-size:13px}
   }
 })();
 
-// ZAPIS
+// ZAPIS WYNIKÓW
 const KEY="wojteks-timer-complete-v4";
 let solves=[];
-try {
+try{
   const d=JSON.parse(localStorage.getItem(KEY)||"[]");
   if(Array.isArray(d))solves=d;
-} catch(e){}
+}catch(e){}
 const $=id=>document.getElementById(id);
 
 let puzzle="3",scramble="";
@@ -302,7 +250,7 @@ function ao(list,n){
   return a.reduce((x,y)=>x+y,0)/a.length;
 }
 
-// SCRAMBLE
+// SCRAMBLE TIMERA
 const suffixes=["","'","2"];
 function makeScramble(size){
   const faces=size==="4"
@@ -386,16 +334,13 @@ function stopTimer(){
   }
 }
 
-// DOTYKOWY PRZYCISK
+// PRZYCISK DOTYKOWY
 const touchButton=$("touchTimer");
 let pointerHeld=false;
 
 touchButton.addEventListener("pointerdown",e=>{
   e.preventDefault();
-  if(running){
-    stopTimer();
-    return;
-  }
+  if(running){stopTimer();return}
   if(pointerHeld)return;
   pointerHeld=true;
   holding=true;
@@ -412,7 +357,6 @@ touchButton.addEventListener("pointerdown",e=>{
     }
   },300);
 });
-
 function releasePointer(e){
   if(!pointerHeld)return;
   if(e)e.preventDefault();
@@ -430,7 +374,7 @@ touchButton.addEventListener("pointercancel",()=>{
 });
 touchButton.addEventListener("contextmenu",e=>e.preventDefault());
 
-// KLAWIATURA KOMPUTERA
+// KLAWIATURA
 document.addEventListener("keydown",e=>{
   if(e.code!=="Space"||e.repeat)return;
   if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;
@@ -466,7 +410,7 @@ window.addEventListener("blur",()=>{
   }
 });
 
-// HISTORIA
+// HISTORIA I STATYSTYKI
 function render(){
   const list=solves.filter(s=>s.puzzle===puzzle);
   const last=list[0];
@@ -545,11 +489,12 @@ $("resetAttack").onclick=()=>{
   $("attackResult").textContent="—";
 };
 
-// ALGORYTMY CFOP
+// BAZA CFOP Z OBRAZKAMI
+const DATA_BASE="https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/";
 const DATA_URLS={
-  f2l:"https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-f2l.json",
-  oll:"https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-oll.json",
-  pll:"https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-pll.json"
+  f2l:DATA_BASE+"data/cfop-f2l.json",
+  oll:DATA_BASE+"data/cfop-oll.json",
+  pll:DATA_BASE+"data/cfop-pll.json"
 };
 const algorithms={f2l:[],oll:[],pll:[]};
 let currentAlgo="f2l",selectedAlgoId=null,algorithmsLoaded=false;
@@ -559,8 +504,10 @@ function label(item,index,type){
   if(item.name)return item.name;
   return "Przypadek "+String(index+1).padStart(2,"0");
 }
+
 async function loadAlgorithms(){
   $("algoCount").textContent="Pobieranie algorytmów...";
+  $("algoList").innerHTML="";
   try{
     const types=["f2l","oll","pll"];
     const results=await Promise.all(types.map(async type=>{
@@ -578,14 +525,14 @@ async function loadAlgorithms(){
   }catch(e){
     $("algoCount").textContent="Nie udało się pobrać bazy.";
     $("algoList").innerHTML="";
-    $("algoDetail").innerHTML=
-      "<h2>Brak połączenia</h2><p>Sprawdź internet i spróbuj ponownie.</p>";
+    $("algoDetail").innerHTML="<h2>Brak połączenia</h2><p>Sprawdź internet i spróbuj ponownie.</p>";
     const retry=document.createElement("button");
     retry.textContent="Spróbuj ponownie";
     retry.onclick=loadAlgorithms;
     $("algoDetail").appendChild(retry);
   }
 }
+
 function filtered(){
   const q=$("algoSearch").value.trim().toLowerCase();
   return algorithms[currentAlgo].map((item,index)=>({item,index}))
@@ -596,6 +543,7 @@ function filtered(){
       return text.includes(q);
     });
 }
+
 function renderAlgoList(){
   const list=filtered();
   $("algoCount").textContent=list.length+" z "+algorithms[currentAlgo].length+" przypadków";
@@ -621,42 +569,93 @@ function renderAlgoList(){
   selectedAlgoId=selected.item.id;
   showAlgo(selected.item,selected.index);
 }
+
 function showAlgo(item,index){
   const detail=$("algoDetail");
   detail.innerHTML="";
+
   const number=document.createElement("div");
   number.className="algo-number";
   number.textContent=currentAlgo.toUpperCase()+" · PRZYPADEK "+(index+1);
+
   const name=document.createElement("div");
   name.className="algo-name";
   name.textContent=label(item,index,currentAlgo);
+
   const group=document.createElement("div");
   group.className="algo-group";
   group.textContent="Grupa: "+(item.group||"CFOP");
-  const caption=document.createElement("p");
-  caption.textContent="Główny algorytm:";
+
+  detail.append(number,name,group);
+
+  // OBRAZEK KONKRETNEGO PRZYPADKU Z BAZY
+  const imageWrap=document.createElement("div");
+  imageWrap.className="case-image-wrap";
+
+  const image=document.createElement("img");
+  image.className="case-image";
+  image.alt="Obrazek przypadku "+label(item,index,currentAlgo);
+  image.loading="lazy";
+
+  const imagePath=typeof item.image==="string"?item.image:"";
+  if(imagePath.startsWith("./assets/") && !imagePath.includes("..")){
+    image.src=DATA_BASE+imagePath.replace(/^\.\//,"");
+    image.onerror=()=>{
+      image.remove();
+      const fallback=document.createElement("div");
+      fallback.className="image-fallback";
+      fallback.textContent="Obrazek tego przypadku jest chwilowo niedostępny.";
+      imageWrap.appendChild(fallback);
+    };
+  }else{
+    const fallback=document.createElement("div");
+    fallback.className="image-fallback";
+    fallback.textContent="Brak obrazka dla tego przypadku.";
+    imageWrap.appendChild(fallback);
+  }
+  imageWrap.appendChild(image);
+  detail.appendChild(imageWrap);
+
+  const title=document.createElement("div");
+  title.className="algorithm-title";
+  title.textContent="ROZWIĄZANIE — ALGORYTM";
+  detail.appendChild(title);
+
   const formula=document.createElement("div");
   formula.className="algorithm";
   formula.textContent=item.notation;
-  detail.append(number,name,group,caption,formula);
+  detail.appendChild(formula);
 
   if(item.notation_alternative){
-    const altTitle=document.createElement("p");
-    altTitle.textContent="Alternatywny algorytm:";
+    const altTitle=document.createElement("div");
+    altTitle.className="algorithm-title";
+    altTitle.textContent="ALTERNATYWNY ALGORYTM";
     const alt=document.createElement("div");
     alt.className="algorithm";
     alt.textContent=item.notation_alternative;
     detail.append(altTitle,alt);
   }
+
+  if(item.wca_id){
+    const wca=document.createElement("p");
+    wca.className="algo-group";
+    wca.textContent="Numer WCA: "+item.wca_id;
+    detail.appendChild(wca);
+  }
+
   const copy=document.createElement("button");
-  copy.className="primary";
+  copy.className="primary algo-copy";
   copy.textContent="Kopiuj algorytm";
   copy.onclick=async()=>{
     try{
       await navigator.clipboard.writeText(item.notation);
       copy.textContent="Skopiowano!";
-    }catch(e){copy.textContent="Nie udało się skopiować"}
+    }catch(e){
+      copy.textContent="Nie udało się skopiować";
+    }
   };
+  detail.appendChild(copy);
+
   const nav=document.createElement("div");
   nav.className="algo-nav";
   const prev=document.createElement("button");
@@ -666,8 +665,9 @@ function showAlgo(item,index){
   next.textContent="Następny →";
   next.onclick=()=>moveAlgo(1);
   nav.append(prev,next);
-  detail.append(copy,nav);
+  detail.appendChild(nav);
 }
+
 function moveAlgo(direction){
   const list=filtered();
   if(!list.length)return;
@@ -678,6 +678,7 @@ function moveAlgo(direction){
   const buttons=$("algoList").querySelectorAll("button");
   if(buttons[index])buttons[index].scrollIntoView({block:"nearest"});
 }
+
 document.querySelectorAll("[data-algo]").forEach(b=>{
   b.onclick=()=>{
     document.querySelectorAll("[data-algo]").forEach(x=>x.classList.remove("active"));
@@ -687,6 +688,7 @@ document.querySelectorAll("[data-algo]").forEach(b=>{
     if(algorithmsLoaded)renderAlgoList();
   };
 });
+
 $("algoSearch").addEventListener("input",()=>{
   if(algorithmsLoaded)renderAlgoList();
 });
@@ -699,3 +701,4 @@ updateTouchButton();
 </script>
 </body>
 </html>
+
