@@ -1,137 +1,144 @@
 
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Wojtek's Timer 🎄</title>
 <style>
 :root {
-  --bg:#101010;
-  --panel:#1d1d1d;
-  --orange:#ff7900;
-  --text:#f5f5f5;
-  --muted:#aaa;
+  --bg:#101010;--panel:#1d1d1d;--orange:#ff7900;
+  --text:#f5f5f5;--muted:#aaa;--green:#55dc83;
 }
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
 body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  text-align:center;
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;text-align:center;
 }
 header {
-  background:#191919;
-  padding:22px 10px;
+  background:#191919;padding:20px 10px;
   border-bottom:3px solid var(--orange);
 }
-h1 { margin:0;color:var(--orange);font-size:clamp(28px,5vw,40px); }
-.subtitle { color:var(--muted);margin-top:7px; }
-main { width:min(950px,94%);margin:22px auto; }
+h1 {margin:0;color:var(--orange);font-size:clamp(27px,5vw,40px)}
+.subtitle {color:var(--muted);margin-top:7px}
+main {width:min(1000px,94%);margin:18px auto}
 .panel {
-  background:var(--panel);
-  border:1px solid #383838;
-  border-radius:14px;
-  padding:18px;
-  margin-bottom:16px;
+  background:var(--panel);border:1px solid #383838;
+  border-radius:14px;padding:17px;margin-bottom:15px;
 }
-button,select {
-  background:#292929;
-  color:white;
-  border:1px solid #555;
-  border-radius:8px;
-  padding:10px 14px;
-  cursor:pointer;
-  font-size:15px;
+button,select,input {
+  background:#292929;color:white;border:1px solid #555;
+  border-radius:9px;padding:11px 14px;font-size:15px;
 }
-button:hover { border-color:var(--orange); }
+button {cursor:pointer;touch-action:manipulation}
+button:hover {border-color:var(--orange)}
 button.active,.primary {
-  background:var(--orange);
-  color:#111;
-  font-weight:bold;
+  background:var(--orange);color:#111;font-weight:bold;
 }
-.controls,.tabs {
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:9px;
+.controls,.tabs,.algo-tabs {
+  display:flex;justify-content:center;align-items:center;
+  flex-wrap:wrap;gap:8px;
 }
-.tabs { margin-bottom:15px; }
+.tabs {margin-bottom:14px}
 #scramble {
-  min-height:65px;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  padding:10px;
-  font-size:clamp(17px,3vw,23px);
-  line-height:1.6;
+  min-height:65px;display:flex;align-items:center;
+  justify-content:center;padding:10px;
+  font-size:clamp(17px,3vw,23px);line-height:1.6;
   overflow-wrap:anywhere;
 }
 #timer {
-  font-size:clamp(65px,16vw,120px);
-  font-weight:bold;
-  font-variant-numeric:tabular-nums;
-  margin:20px 0;
+  font-size:clamp(65px,16vw,120px);font-weight:bold;
+  font-variant-numeric:tabular-nums;margin:12px 0;
   user-select:none;
 }
-#timer.ready { color:#55dc83; }
-#timer.running { color:var(--orange); }
-#timer.holding { color:#55dc83; }
-.hint { color:var(--muted);font-size:13px;line-height:1.5; }
-h2 { color:var(--orange);font-size:21px; }
-.stats {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:10px;
+#timer.ready {color:var(--green)}
+#timer.running {color:var(--orange)}
+#timer.holding {color:var(--green)}
+#touchTimer {
+  width:100%;min-height:110px;margin:12px 0;
+  background:#292929;color:white;
+  border:2px solid var(--orange);
+  border-radius:15px;font-size:24px;font-weight:bold;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;
 }
-.stat { background:#292929;border-radius:10px;padding:13px 5px; }
-.stat span { color:var(--muted);font-size:13px; }
-.stat strong { display:block;color:var(--orange);font-size:22px;margin-top:7px; }
-table { width:100%;border-collapse:collapse;margin-top:12px; }
-th,td { padding:9px 5px;border-bottom:1px solid #393939;overflow-wrap:anywhere; }
-th { color:var(--orange); }
-td { font-size:13px; }
-.solve-actions { display:flex;justify-content:center;gap:4px; }
-.solve-actions button { padding:5px 7px;font-size:12px; }
-.hidden { display:none!important; }
-.danger { color:#ff6666; }
-footer { color:#777;padding:20px;font-size:13px; }
+#touchTimer.ready {background:#164b2b;border-color:var(--green)}
+#touchTimer.running {background:#4b290f;border-color:var(--orange)}
+#touchTimer:active {filter:brightness(1.2)}
+.hint {color:var(--muted);font-size:13px;line-height:1.5}
+h2 {color:var(--orange);font-size:21px}
+.stats {display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat {background:#292929;border-radius:10px;padding:13px 5px}
+.stat span {color:var(--muted);font-size:13px}
+.stat strong {
+  display:block;color:var(--orange);font-size:22px;margin-top:7px
+}
+table {width:100%;border-collapse:collapse;margin-top:12px}
+th,td {padding:9px 5px;border-bottom:1px solid #393939;overflow-wrap:anywhere}
+th {color:var(--orange)}
+td {font-size:12px}
+.solve-actions {display:flex;justify-content:center;gap:4px}
+.solve-actions button {padding:6px 7px;font-size:12px}
+.hidden {display:none!important}
+.danger {color:#ff6666}
+footer {color:#777;padding:20px;font-size:13px}
 #snow {
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  pointer-events:none;
-  overflow:hidden;
-  z-index:99999;
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;overflow:hidden;z-index:99999
 }
 .snowflake {
-  position:absolute;
-  top:-40px;
-  display:block;
-  color:white;
+  position:absolute;top:-40px;display:block;color:white;
   text-shadow:0 0 8px white,0 0 15px #bdeaff;
-  animation-name:snowfall;
-  animation-timing-function:linear;
-  animation-iteration-count:infinite;
-  will-change:transform;
+  animation-name:snowfall;animation-timing-function:linear;
+  animation-iteration-count:infinite;will-change:transform
 }
 @keyframes snowfall {
-  0% { transform:translate3d(0,-40px,0) rotate(0deg); }
-  100% { transform:translate3d(45px,110vh,0) rotate(360deg); }
+  0% {transform:translate3d(0,-40px,0) rotate(0deg)}
+  100% {transform:translate3d(45px,110vh,0) rotate(360deg)}
 }
-@media(max-width:600px) {
-  .stats { grid-template-columns:repeat(2,1fr); }
-  .panel { padding:13px; }
+.algo-tabs {margin:15px 0}
+.algo-tabs button {min-width:80px}
+.algo-layout {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+  gap:12px;text-align:left
+}
+.algo-list {
+  max-height:430px;overflow-y:auto;
+  background:#151515;border-radius:10px;padding:8px
+}
+.algo-item {
+  display:block;width:100%;text-align:left;
+  margin-bottom:5px;background:#242424
+}
+.algo-item.selected {border-color:var(--orange);background:#392313}
+.algo-detail {
+  background:#151515;border-radius:10px;padding:15px;min-height:230px
+}
+.algo-number {color:var(--orange);font-size:14px}
+.algo-name {font-size:22px;margin:9px 0}
+.algo-group {color:var(--muted);font-size:13px}
+.algorithm {
+  background:#292929;border:1px solid #444;border-radius:10px;
+  padding:15px;margin:12px 0;font-size:19px;
+  line-height:1.7;overflow-wrap:anywhere;
+  font-family:monospace;text-align:center
+}
+.algo-search {width:100%;margin-bottom:10px}
+.algo-nav {display:flex;gap:8px;margin-top:15px}
+.algo-nav button {flex:1}
+.algo-status {color:var(--muted);font-size:13px;margin:10px}
+@media(max-width:650px) {
+  .stats {grid-template-columns:repeat(2,1fr)}
+  .panel {padding:12px}
+  .algo-layout {grid-template-columns:1fr}
+  .algo-list {max-height:200px}
+  #touchTimer {min-height:135px;font-size:26px}
 }
 </style>
 </head>
 <body>
 
-<div id="snow" aria-hidden="true"></div>
+<div id="snow"></div>
 
 <header>
   <h1>🎄 Wojtek's Timer 🎄</h1>
@@ -143,7 +150,7 @@ footer { color:#777;padding:20px;font-size:13px; }
     <button class="active" data-tab="timerPage">Timer</button>
     <button data-tab="statsPage">Statystyki</button>
     <button data-tab="attackPage">Time Attack</button>
-    <button data-tab="learnPage">Nauka</button>
+    <button data-tab="learnPage">Nauka CFOP</button>
   </div>
 
   <section id="timerPage">
@@ -159,9 +166,11 @@ footer { color:#777;padding:20px;font-size:13px; }
       </div>
       <div id="scramble">Ładowanie...</div>
       <div id="timer">0.00</div>
+      <button id="touchTimer" type="button">PRZYTRZYMAJ, ABY STARTOWAĆ</button>
       <div class="hint" id="timerHint">
-        Przytrzymaj SPACJĘ przez 300 ms i puść, aby wystartować.
-        Naciśnij SPACJĘ ponownie, aby zatrzymać.
+        Telefon: przytrzymaj zielony przycisk przez 300 ms i puść.
+        Dotknij ponownie, aby zatrzymać.
+        <br>Komputer: użyj spacji.
       </div>
     </div>
 
@@ -179,9 +188,7 @@ footer { color:#777;padding:20px;font-size:13px; }
       <h2>Historia ułożeń</h2>
       <button id="clearHistory" class="danger">Wyczyść historię</button>
       <table>
-        <thead>
-          <tr><th>#</th><th>Czas</th><th>Scramble</th><th>Akcje</th></tr>
-        </thead>
+        <thead><tr><th>#</th><th>Czas</th><th>Scramble</th><th>Akcje</th></tr></thead>
         <tbody id="history"></tbody>
       </table>
     </div>
@@ -219,15 +226,23 @@ footer { color:#777;padding:20px;font-size:13px; }
 
   <section id="learnPage" class="hidden">
     <div class="panel">
-      <h2>📚 Nauka CFOP</h2>
-      <div class="controls">
-        <button class="learnButton active" data-learn="f2l">F2L</button>
-        <button class="learnButton" data-learn="oll">OLL</button>
-        <button class="learnButton" data-learn="pll">PLL</button>
+      <h2>📚 Baza algorytmów CFOP</h2>
+      <p class="hint">Wybierz F2L, OLL lub PLL i konkretny przypadek.</p>
+      <div class="algo-tabs">
+        <button class="active" data-algo="f2l">F2L · 41</button>
+        <button data-algo="oll">OLL · 57</button>
+        <button data-algo="pll">PLL · 21</button>
       </div>
-      <div id="learnContent">
-        <h2>F2L</h2>
-        <p>Łącz narożnik i krawędź w parę, a następnie włóż ją do odpowiedniego slotu.</p>
+      <input id="algoSearch" class="algo-search" type="search"
+        placeholder="Szukaj numeru, nazwy lub algorytmu...">
+      <div class="algo-layout">
+        <div>
+          <div class="algo-status" id="algoCount">Ładowanie...</div>
+          <div class="algo-list" id="algoList"></div>
+        </div>
+        <div class="algo-detail" id="algoDetail">
+          <h2>Ładowanie bazy...</h2>
+        </div>
       </div>
     </div>
   </section>
@@ -238,192 +253,226 @@ footer { color:#777;padding:20px;font-size:13px; }
 <script>
 "use strict";
 
-// ŚNIEG – uruchamia się niezależnie od timera
-(function() {
-  const snow = document.getElementById("snow");
-  const symbols = ["❄","❅","❆"];
-
-  for (let i=0; i<120; i++) {
-    const flake = document.createElement("span");
-    flake.className = "snowflake";
-    flake.textContent = symbols[Math.floor(Math.random()*symbols.length)];
-    flake.style.left = Math.random()*100 + "vw";
-    flake.style.fontSize = (10+Math.random()*19) + "px";
-    flake.style.animationDuration = (5+Math.random()*9) + "s";
-    flake.style.animationDelay = (-Math.random()*14) + "s";
-    snow.appendChild(flake);
+// ŚNIEG
+(function(){
+  const snow=document.getElementById("snow");
+  const symbols=["❄","❅","❆"];
+  for(let i=0;i<100;i++){
+    const f=document.createElement("span");
+    f.className="snowflake";
+    f.textContent=symbols[Math.floor(Math.random()*3)];
+    f.style.left=Math.random()*100+"vw";
+    f.style.fontSize=(10+Math.random()*19)+"px";
+    f.style.animationDuration=(5+Math.random()*9)+"s";
+    f.style.animationDelay=(-Math.random()*14)+"s";
+    snow.appendChild(f);
   }
 })();
 
 // ZAPIS
-const KEY = "wojteks-timer-complete-v2";
-let solves = [];
+const KEY="wojteks-timer-complete-v4";
+let solves=[];
 try {
-  const data = JSON.parse(localStorage.getItem(KEY) || "[]");
-  if (Array.isArray(data)) solves = data;
-} catch(e) { solves=[]; }
+  const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+  if(Array.isArray(d))solves=d;
+} catch(e){}
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-let puzzle = "3";
-let scramble = "";
-let running = false;
-let holding = false;
-let startTime = 0;
-let elapsed = 0;
-let holdTimeout = null;
-let frame = null;
+let puzzle="3",scramble="";
+let running=false,holding=false;
+let startTime=0,elapsed=0,holdTimeout=null,frame=null;
+let attackActive=false,attackTarget=5,attackCount=0,attackTimes=[];
 
-let attackActive = false;
-let attackTarget = 5;
-let attackCount = 0;
-let attackTimes = [];
-
-function save() {
-  localStorage.setItem(KEY,JSON.stringify(solves));
-}
-function fmt(ms) {
-  return Number.isFinite(ms) ? (ms/1000).toFixed(2) : "DNF";
-}
-function effective(s) {
-  if(s.penalty==="DNF") return Infinity;
+function save(){localStorage.setItem(KEY,JSON.stringify(solves))}
+function fmt(ms){return Number.isFinite(ms)?(ms/1000).toFixed(2):"DNF"}
+function effective(s){
+  if(s.penalty==="DNF")return Infinity;
   return s.time+(s.penalty==="+2"?2000:0);
 }
-function valid(list) {
-  return list.map(effective).filter(Number.isFinite);
-}
-function mean(list) {
+function valid(list){return list.map(effective).filter(Number.isFinite)}
+function mean(list){
   const a=valid(list);
-  return a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+  return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 }
-function ao(list,n) {
-  if(list.length<n) return null;
-  const times=list.slice(0,n).map(effective).sort((a,b)=>a-b);
-  times.shift();
-  times.pop();
-  if(times.some(x=>!Number.isFinite(x))) return null;
-  return times.reduce((a,b)=>a+b,0)/times.length;
+function ao(list,n){
+  if(list.length<n)return null;
+  const a=list.slice(0,n).map(effective).sort((x,y)=>x-y);
+  a.shift();a.pop();
+  if(a.some(x=>!Number.isFinite(x)))return null;
+  return a.reduce((x,y)=>x+y,0)/a.length;
 }
 
 // SCRAMBLE
 const suffixes=["","'","2"];
-function makeScramble(size) {
+function makeScramble(size){
   const faces=size==="4"
-    ? ["R","L","U","D","F","B","Rw","Lw","Uw","Dw","Fw","Bw"]
-    : ["R","L","U","D","F","B"];
+    ?["R","L","U","D","F","B","Rw","Lw","Uw","Dw","Fw","Bw"]
+    :["R","L","U","D","F","B"];
   const count=size==="2"?11:size==="3"?20:40;
-  const out=[];
-  let previousAxis="";
-  while(out.length<count) {
+  const out=[];let previous="";
+  while(out.length<count){
     const move=faces[Math.floor(Math.random()*faces.length)];
     const f=move[0];
     const axis="RL".includes(f)?"x":"UD".includes(f)?"y":"z";
-    if(axis===previousAxis) continue;
-    previousAxis=axis;
+    if(axis===previous)continue;
+    previous=axis;
     out.push(move+suffixes[Math.floor(Math.random()*3)]);
   }
   return out.join(" ");
 }
-function newScramble() {
+function newScramble(){
   puzzle=$("puzzle").value;
   scramble=makeScramble(puzzle);
   $("scramble").textContent=scramble;
 }
-$("puzzle").addEventListener("change",()=>{
-  newScramble();
-  render();
-});
-$("newScramble").addEventListener("click",newScramble);
+$("puzzle").addEventListener("change",()=>{newScramble();render()});
+$("newScramble").onclick=newScramble;
 
 // TIMER
-function tick() {
-  if(!running) return;
+function tick(){
+  if(!running)return;
   elapsed=performance.now()-startTime;
   $("timer").textContent=fmt(elapsed);
   frame=requestAnimationFrame(tick);
 }
-function startTimer() {
-  if(running) return;
-  running=true;
-  holding=false;
+function updateTouchButton(){
+  const b=$("touchTimer");
+  if(running){
+    b.textContent="STOP — DOTKNIJ, ABY ZATRZYMAĆ";
+    b.className="running";
+  }else if(holding){
+    b.textContent="PUŚĆ, ABY STARTOWAĆ!";
+    b.className="ready";
+  }else{
+    b.textContent="PRZYTRZYMAJ, ABY STARTOWAĆ";
+    b.className="";
+  }
+}
+function startTimer(){
+  if(running)return;
+  running=true;holding=false;
   startTime=performance.now();
   $("timer").className="running";
-  $("timerHint").textContent="Timer działa! Naciśnij SPACJĘ, aby zatrzymać.";
+  $("timerHint").textContent="Timer działa! Dotknij przycisk STOP.";
+  updateTouchButton();
   tick();
 }
-function stopTimer() {
-  if(!running) return;
+function stopTimer(){
+  if(!running)return;
   running=false;
   cancelAnimationFrame(frame);
   elapsed=performance.now()-startTime;
 
-  const result={
-    id:Date.now()+Math.random(),
-    time:elapsed,
-    penalty:"",
-    scramble,
-    puzzle,
-    date:new Date().toISOString()
-  };
-  solves.unshift(result);
+  solves.unshift({
+    id:Date.now()+Math.random(),time:elapsed,
+    penalty:"",scramble,puzzle,date:new Date().toISOString()
+  });
   save();
-
   $("timer").textContent=fmt(elapsed);
   $("timer").className="";
-  $("timerHint").textContent="Zapisano wynik! Nowy scramble jest gotowy.";
+  $("timerHint").textContent="Wynik zapisany! Gotowy na kolejne ułożenie?";
   newScramble();
   render();
+  updateTouchButton();
 
-  if(attackActive) {
-    attackTimes.push(elapsed);
-    attackCount++;
+  if(attackActive){
+    attackTimes.push(elapsed);attackCount++;
     $("attackProgress").textContent="Ułożenie "+attackCount+" / "+attackTarget;
-    if(attackCount>=attackTarget) {
+    if(attackCount>=attackTarget){
       attackActive=false;
       const total=attackTimes.reduce((a,b)=>a+b,0);
       $("attackResult").textContent="Łączny czas: "+fmt(total)+" s • Średnia: "+fmt(total/attackTimes.length)+" s";
     }
   }
 }
-function keyDown(e) {
-  if(e.code!=="Space"||e.repeat) return;
-  if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
+
+// DOTYKOWY PRZYCISK
+const touchButton=$("touchTimer");
+let pointerHeld=false;
+
+touchButton.addEventListener("pointerdown",e=>{
   e.preventDefault();
-  if(running) { stopTimer(); return; }
-  if(holding) return;
+  if(running){
+    stopTimer();
+    return;
+  }
+  if(pointerHeld)return;
+  pointerHeld=true;
   holding=true;
   $("timer").className="holding";
   $("timerHint").textContent="Przygotuj się...";
+  updateTouchButton();
+
   holdTimeout=setTimeout(()=>{
-    if(holding) {
+    if(pointerHeld){
+      touchButton.className="ready";
+      touchButton.textContent="PUŚĆ, ABY STARTOWAĆ!";
       $("timer").className="ready";
-      $("timerHint").textContent="Puść SPACJĘ, aby wystartować!";
+      $("timerHint").textContent="Puść przycisk, aby uruchomić timer!";
     }
   },300);
-}
-function keyUp(e) {
-  if(e.code!=="Space") return;
-  e.preventDefault();
-  if(!holding) return;
+});
+
+function releasePointer(e){
+  if(!pointerHeld)return;
+  if(e)e.preventDefault();
+  pointerHeld=false;
   holding=false;
   clearTimeout(holdTimeout);
   startTimer();
 }
-document.addEventListener("keydown",keyDown);
-document.addEventListener("keyup",keyUp);
-window.addEventListener("blur",()=>{
+touchButton.addEventListener("pointerup",releasePointer);
+touchButton.addEventListener("pointercancel",()=>{
+  pointerHeld=false;holding=false;clearTimeout(holdTimeout);
+  touchButton.className="";
+  updateTouchButton();
+  $("timer").className="";
+});
+touchButton.addEventListener("contextmenu",e=>e.preventDefault());
+
+// KLAWIATURA KOMPUTERA
+document.addEventListener("keydown",e=>{
+  if(e.code!=="Space"||e.repeat)return;
+  if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;
+  e.preventDefault();
+  if(running){stopTimer();return}
+  if(holding)return;
+  holding=true;
+  $("timer").className="holding";
+  updateTouchButton();
+  holdTimeout=setTimeout(()=>{
+    if(holding){
+      $("timer").className="ready";
+      $("timerHint").textContent="Puść SPACJĘ, aby wystartować!";
+    }
+  },300);
+});
+document.addEventListener("keyup",e=>{
+  if(e.code!=="Space")return;
+  e.preventDefault();
+  if(!holding)return;
   holding=false;
   clearTimeout(holdTimeout);
-  if(!running) $("timer").className="";
+  startTimer();
+});
+window.addEventListener("blur",()=>{
+  if(pointerHeld){
+    pointerHeld=false;holding=false;clearTimeout(holdTimeout);
+    updateTouchButton();
+  }
+  if(holding){
+    holding=false;clearTimeout(holdTimeout);
+    $("timer").className="";
+  }
 });
 
-// HISTORIA I STATYSTYKI
-function render() {
+// HISTORIA
+function render(){
   const list=solves.filter(s=>s.puzzle===puzzle);
   const last=list[0];
   $("lastTime").textContent=last
-    ? (last.penalty==="DNF"?"DNF":fmt(effective(last))+(last.penalty==="+2"?" (+2)":""))
-    : "—";
-
+    ?(last.penalty==="DNF"?"DNF":fmt(effective(last))+(last.penalty==="+2"?" (+2)":""))
+    :"—";
   const vals=valid(list);
   $("pb").textContent=vals.length?fmt(Math.min(...vals)):"—";
   const a5=ao(list,5),a100=ao(list,100);
@@ -433,45 +482,24 @@ function render() {
   $("history").innerHTML="";
   list.slice(0,100).forEach((s,i)=>{
     const tr=document.createElement("tr");
-    const cells=[
-      i+1,
-      s.penalty==="DNF"?"DNF":fmt(effective(s))+(s.penalty==="+2"?" (+2)":""),
-      s.scramble
-    ];
-    cells.forEach(value=>{
-      const td=document.createElement("td");
-      td.textContent=value;
-      tr.appendChild(td);
-    });
-
-    const actionTd=document.createElement("td");
+    [i+1,s.penalty==="DNF"?"DNF":fmt(effective(s))+(s.penalty==="+2"?" (+2)":""),s.scramble]
+      .forEach(value=>{
+        const td=document.createElement("td");
+        td.textContent=value;tr.appendChild(td);
+      });
+    const td=document.createElement("td");
     const wrap=document.createElement("div");
     wrap.className="solve-actions";
-
     const plus=document.createElement("button");
     plus.textContent="+2";
-    plus.onclick=()=>{
-      s.penalty=s.penalty==="+2"?"":"+2";
-      save();render();
-    };
-
+    plus.onclick=()=>{s.penalty=s.penalty==="+2"?"":"+2";save();render()};
     const dnf=document.createElement("button");
     dnf.textContent="DNF";
-    dnf.onclick=()=>{
-      s.penalty=s.penalty==="DNF"?"":"DNF";
-      save();render();
-    };
-
+    dnf.onclick=()=>{s.penalty=s.penalty==="DNF"?"":"DNF";save();render()};
     const del=document.createElement("button");
     del.textContent="×";
-    del.onclick=()=>{
-      solves=solves.filter(x=>x.id!==s.id);
-      save();render();
-    };
-
-    wrap.append(plus,dnf,del);
-    actionTd.appendChild(wrap);
-    tr.appendChild(actionTd);
+    del.onclick=()=>{solves=solves.filter(x=>x.id!==s.id);save();render()};
+    wrap.append(plus,dnf,del);td.appendChild(wrap);tr.appendChild(td);
     $("history").appendChild(tr);
   });
 
@@ -480,7 +508,6 @@ function render() {
   $("average").textContent=avg===null?"—":fmt(avg);
   $("best").textContent=vals.length?fmt(Math.min(...vals)):"—";
   $("worst").textContent=vals.length?fmt(Math.max(...vals)):"—";
-
   $("puzzleStats").innerHTML="";
   ["2","3","4"].forEach(p=>{
     const group=solves.filter(s=>s.puzzle===p);
@@ -490,59 +517,185 @@ function render() {
     $("puzzleStats").appendChild(row);
   });
 }
-$("clearHistory").addEventListener("click",()=>{
-  if(confirm("Czy na pewno usunąć całą historię?")) {
-    solves=[];
-    save();
-    render();
-  }
-});
+$("clearHistory").onclick=()=>{
+  if(confirm("Usunąć całą historię?")){solves=[];save();render()}
+};
 
 // ZAKŁADKI
-document.querySelectorAll("[data-tab]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
-    button.classList.add("active");
+document.querySelectorAll("[data-tab]").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
     ["timerPage","statsPage","attackPage","learnPage"].forEach(id=>{
-      $(id).classList.toggle("hidden",id!==button.dataset.tab);
+      $(id).classList.toggle("hidden",id!==b.dataset.tab);
     });
-  });
+  };
 });
 
 // TIME ATTACK
 $("startAttack").onclick=()=>{
   attackTarget=Number($("attackLength").value);
-  attackCount=0;
-  attackTimes=[];
-  attackActive=true;
+  attackCount=0;attackTimes=[];attackActive=true;
   $("attackProgress").textContent="Ułożenie 0 / "+attackTarget;
-  $("attackResult").textContent="Time Attack rozpoczęty! Układaj na stronie Timer.";
+  $("attackResult").textContent="Time Attack rozpoczęty!";
 };
 $("resetAttack").onclick=()=>{
-  attackActive=false;
-  attackCount=0;
-  attackTimes=[];
+  attackActive=false;attackCount=0;attackTimes=[];
   $("attackProgress").textContent="Gotowy?";
   $("attackResult").textContent="—";
 };
 
-// NAUKA
-const lessons={
-  f2l:"<h2>F2L</h2><p>Łącz narożnik i krawędź w jedną parę, a następnie włóż ją do odpowiedniego slotu.</p><p>Ćwicz rozpoznawanie par bez obracania całej kostki.</p>",
-  oll:"<h2>OLL</h2><p>OLL to orientacja ostatniej warstwy. Pełna metoda CFOP zawiera 57 przypadków.</p><p>Na początek naucz się 2-look OLL.</p>",
-  pll:"<h2>PLL</h2><p>PLL to permutacja ostatniej warstwy. Pełna metoda CFOP zawiera 21 przypadków.</p><p>Ćwicz rozpoznawanie przypadków i płynność algorytmów.</p>"
+// ALGORYTMY CFOP
+const DATA_URLS={
+  f2l:"https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-f2l.json",
+  oll:"https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-oll.json",
+  pll:"https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-pll.json"
 };
-document.querySelectorAll(".learnButton").forEach(button=>{
-  button.onclick=()=>{
-    document.querySelectorAll(".learnButton").forEach(b=>b.classList.remove("active"));
-    button.classList.add("active");
-    $("learnContent").innerHTML=lessons[button.dataset.learn];
+const algorithms={f2l:[],oll:[],pll:[]};
+let currentAlgo="f2l",selectedAlgoId=null,algorithmsLoaded=false;
+
+function label(item,index,type){
+  if(type==="pll"&&item.wca_id)return item.wca_id+" Perm";
+  if(item.name)return item.name;
+  return "Przypadek "+String(index+1).padStart(2,"0");
+}
+async function loadAlgorithms(){
+  $("algoCount").textContent="Pobieranie algorytmów...";
+  try{
+    const types=["f2l","oll","pll"];
+    const results=await Promise.all(types.map(async type=>{
+      const response=await fetch(DATA_URLS[type]);
+      if(!response.ok)throw Error("HTTP "+response.status);
+      const data=await response.json();
+      if(!Array.isArray(data))throw Error("Nieprawidłowa baza");
+      return [type,data];
+    }));
+    results.forEach(([type,data])=>{
+      algorithms[type]=data.filter(x=>x&&x.notation);
+    });
+    algorithmsLoaded=true;
+    renderAlgoList();
+  }catch(e){
+    $("algoCount").textContent="Nie udało się pobrać bazy.";
+    $("algoList").innerHTML="";
+    $("algoDetail").innerHTML=
+      "<h2>Brak połączenia</h2><p>Sprawdź internet i spróbuj ponownie.</p>";
+    const retry=document.createElement("button");
+    retry.textContent="Spróbuj ponownie";
+    retry.onclick=loadAlgorithms;
+    $("algoDetail").appendChild(retry);
+  }
+}
+function filtered(){
+  const q=$("algoSearch").value.trim().toLowerCase();
+  return algorithms[currentAlgo].map((item,index)=>({item,index}))
+    .filter(({item,index})=>{
+      const text=[label(item,index,currentAlgo),item.id,item.notation,
+        item.notation_alternative,item.group,item.wca_id]
+        .filter(Boolean).join(" ").toLowerCase();
+      return text.includes(q);
+    });
+}
+function renderAlgoList(){
+  const list=filtered();
+  $("algoCount").textContent=list.length+" z "+algorithms[currentAlgo].length+" przypadków";
+  $("algoList").innerHTML="";
+  if(!list.length){
+    $("algoList").textContent="Nie znaleziono przypadku.";
+    $("algoDetail").innerHTML="<h2>Brak wyników</h2>";
+    return;
+  }
+  list.forEach(({item,index})=>{
+    const b=document.createElement("button");
+    b.className="algo-item";
+    if(item.id===selectedAlgoId)b.classList.add("selected");
+    b.textContent=String(index+1).padStart(2,"0")+" · "+label(item,index,currentAlgo);
+    b.onclick=()=>{
+      selectedAlgoId=item.id;
+      renderAlgoList();
+      showAlgo(item,index);
+    };
+    $("algoList").appendChild(b);
+  });
+  const selected=list.find(x=>x.item.id===selectedAlgoId)||list[0];
+  selectedAlgoId=selected.item.id;
+  showAlgo(selected.item,selected.index);
+}
+function showAlgo(item,index){
+  const detail=$("algoDetail");
+  detail.innerHTML="";
+  const number=document.createElement("div");
+  number.className="algo-number";
+  number.textContent=currentAlgo.toUpperCase()+" · PRZYPADEK "+(index+1);
+  const name=document.createElement("div");
+  name.className="algo-name";
+  name.textContent=label(item,index,currentAlgo);
+  const group=document.createElement("div");
+  group.className="algo-group";
+  group.textContent="Grupa: "+(item.group||"CFOP");
+  const caption=document.createElement("p");
+  caption.textContent="Główny algorytm:";
+  const formula=document.createElement("div");
+  formula.className="algorithm";
+  formula.textContent=item.notation;
+  detail.append(number,name,group,caption,formula);
+
+  if(item.notation_alternative){
+    const altTitle=document.createElement("p");
+    altTitle.textContent="Alternatywny algorytm:";
+    const alt=document.createElement("div");
+    alt.className="algorithm";
+    alt.textContent=item.notation_alternative;
+    detail.append(altTitle,alt);
+  }
+  const copy=document.createElement("button");
+  copy.className="primary";
+  copy.textContent="Kopiuj algorytm";
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(item.notation);
+      copy.textContent="Skopiowano!";
+    }catch(e){copy.textContent="Nie udało się skopiować"}
   };
+  const nav=document.createElement("div");
+  nav.className="algo-nav";
+  const prev=document.createElement("button");
+  prev.textContent="← Poprzedni";
+  prev.onclick=()=>moveAlgo(-1);
+  const next=document.createElement("button");
+  next.textContent="Następny →";
+  next.onclick=()=>moveAlgo(1);
+  nav.append(prev,next);
+  detail.append(copy,nav);
+}
+function moveAlgo(direction){
+  const list=filtered();
+  if(!list.length)return;
+  let index=list.findIndex(x=>x.item.id===selectedAlgoId);
+  index=(index+direction+list.length)%list.length;
+  selectedAlgoId=list[index].item.id;
+  renderAlgoList();
+  const buttons=$("algoList").querySelectorAll("button");
+  if(buttons[index])buttons[index].scrollIntoView({block:"nearest"});
+}
+document.querySelectorAll("[data-algo]").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll("[data-algo]").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    currentAlgo=b.dataset.algo;
+    selectedAlgoId=null;
+    if(algorithmsLoaded)renderAlgoList();
+  };
+});
+$("algoSearch").addEventListener("input",()=>{
+  if(algorithmsLoaded)renderAlgoList();
 });
 
 // START
 newScramble();
 render();
+loadAlgorithms();
+updateTouchButton();
 </script>
 </body>
 </html>
