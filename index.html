@@ -3,81 +3,256 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Wojtek's Timer</title>
 <style>
 :root {
-  --bg:#101010;--panel:#1d1d1d;--orange:#ff7900;
-  --text:#f5f5f5;--muted:#aaa;--green:#55dc83;
+  --bg: #101010;
+  --panel: #1b1b1b;
+  --panel2: #242424;
+  --orange: #ff7900;
+  --orange2: #ff9b38;
+  --text: #f5f5f5;
+  --muted: #aaa;
+  --green: #39d879;
+  --red: #ff5555;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;text-align:center}
-header{background:#191919;padding:20px 10px;border-bottom:3px solid var(--orange)}
-h1{margin:0;color:var(--orange);font-size:clamp(27px,5vw,40px)}
-.subtitle{color:var(--muted);margin-top:7px}
-main{width:min(1000px,94%);margin:18px auto}
-.panel{background:var(--panel);border:1px solid #383838;border-radius:14px;padding:17px;margin-bottom:15px}
-button,select,input{background:#292929;color:white;border:1px solid #555;border-radius:9px;padding:11px 14px;font-size:15px}
-button{cursor:pointer;touch-action:manipulation}
-button:hover{border-color:var(--orange)}
-button.active,.primary{background:var(--orange);color:#111;font-weight:bold}
-.controls,.tabs,.algo-tabs{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}
-.tabs{margin-bottom:14px}
-#scramble{min-height:65px;display:flex;align-items:center;justify-content:center;padding:10px;font-size:clamp(17px,3vw,23px);line-height:1.6;overflow-wrap:anywhere}
-#timer{font-size:clamp(65px,16vw,120px);font-weight:bold;font-variant-numeric:tabular-nums;margin:12px 0;user-select:none}
-#timer.ready{color:var(--green)}
-#timer.running{color:var(--orange)}
-#timer.holding{color:var(--green)}
-#touchTimer{width:100%;min-height:110px;margin:12px 0;background:#292929;color:white;border:2px solid var(--orange);border-radius:15px;font-size:24px;font-weight:bold;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#touchTimer.ready{background:#164b2b;border-color:var(--green)}
-#touchTimer.running{background:#4b290f;border-color:var(--orange)}
-.hint{color:var(--muted);font-size:13px;line-height:1.5}
-h2{color:var(--orange);font-size:21px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.stat{background:#292929;border-radius:10px;padding:13px 5px}
-.stat span{color:var(--muted);font-size:13px}
-.stat strong{display:block;color:var(--orange);font-size:22px;margin-top:7px}
-table{width:100%;border-collapse:collapse;margin-top:12px}
-th,td{padding:9px 5px;border-bottom:1px solid #393939;overflow-wrap:anywhere}
-th{color:var(--orange)}
-td{font-size:12px}
-.solve-actions{display:flex;justify-content:center;gap:4px}
-.solve-actions button{padding:6px 7px;font-size:12px}
-.hidden{display:none!important}
-.danger{color:#ff6666}
-footer{color:#777;padding:20px;font-size:13px}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:99999}
-.snowflake{position:absolute;top:-40px;display:block;color:white;text-shadow:0 0 8px white,0 0 15px #bdeaff;animation-name:snowfall;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}
-@keyframes snowfall{0%{transform:translate3d(0,-40px,0) rotate(0deg)}100%{transform:translate3d(45px,110vh,0) rotate(360deg)}}
-
-/* NAUKA CFOP */
-.algo-tabs{margin:15px 0}
-.algo-tabs button{min-width:80px}
-.algo-search{width:100%;margin-bottom:12px}
-.algo-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;text-align:left}
-.algo-list{max-height:520px;overflow-y:auto;background:#151515;border-radius:10px;padding:8px}
-.algo-item{display:block;width:100%;text-align:left;margin-bottom:5px;background:#242424}
-.algo-item.selected{border-color:var(--orange);background:#392313}
-.algo-detail{background:#151515;border-radius:10px;padding:15px;min-height:300px}
-.algo-number{color:var(--orange);font-size:14px}
-.algo-name{font-size:22px;margin:9px 0}
-.algo-group{color:var(--muted);font-size:13px}
-.case-image-wrap{margin:15px auto;background:#fff;border-radius:12px;padding:12px;max-width:440px;min-height:180px;display:flex;align-items:center;justify-content:center}
-.case-image{display:block;max-width:100%;width:100%;max-height:330px;object-fit:contain}
-.image-fallback{color:#555;font-size:13px;padding:20px}
-.algorithm-title{color:var(--orange);font-weight:bold;margin:18px 0 8px}
-.algorithm{background:#292929;border:1px solid #444;border-radius:10px;padding:15px;margin:8px 0;font-size:clamp(17px,3vw,21px);line-height:1.7;overflow-wrap:anywhere;font-family:monospace;text-align:center;user-select:text}
-.algo-nav{display:flex;gap:8px;margin-top:15px}
-.algo-nav button{flex:1}
-.algo-status{color:var(--muted);font-size:13px;margin:10px}
-.algo-copy{width:100%;margin-top:12px}
-@media(max-width:650px){
- .stats{grid-template-columns:repeat(2,1fr)}
- .panel{padding:12px}
- .algo-layout{grid-template-columns:1fr}
- .algo-list{max-height:210px}
- #touchTimer{min-height:135px;font-size:26px}
- .case-image-wrap{min-height:150px}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+header {
+  text-align: center;
+  padding: 22px 12px 12px;
+}
+header h1 {
+  margin: 0;
+  color: var(--orange);
+  font-size: clamp(28px, 6vw, 42px);
+}
+header p {
+  margin: 7px 0 0;
+  color: var(--muted);
+}
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(16,16,16,.94);
+  backdrop-filter: blur(8px);
+}
+button, select, input {
+  font: inherit;
+}
+nav button, .action-button, .small-button {
+  background: var(--panel2);
+  border: 1px solid #444;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+nav button.active, nav button:hover,
+.action-button.primary {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #111;
+  font-weight: bold;
+}
+main {
+  width: min(950px, 94%);
+  margin: 15px auto 50px;
+}
+.page { display: none; }
+.page.active { display: block; }
+.panel {
+  background: var(--panel);
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+h2 { color: var(--orange); margin-top: 0; }
+h3 { margin-bottom: 8px; }
+.muted { color: var(--muted); }
+#scramble {
+  text-align: center;
+  font-size: clamp(17px, 3vw, 23px);
+  line-height: 1.7;
+  min-height: 65px;
+  overflow-wrap: anywhere;
+  margin: 10px 0 20px;
+}
+#timer {
+  font-size: clamp(65px, 17vw, 120px);
+  font-weight: bold;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  margin: 12px 0;
+  color: white;
+}
+#timer.ready { color: var(--green); }
+#timer.running { color: var(--orange); }
+.timer-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#touchTimer {
+  display: block;
+  width: min(400px, 100%);
+  min-height: 85px;
+  margin: 15px auto;
+  background: var(--orange);
+  color: #111;
+  border: 0;
+  border-radius: 16px;
+  font-size: 23px;
+  font-weight: bold;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+#touchTimer.ready { background: var(--green); }
+#touchTimer:active { filter: brightness(.9); }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.stat {
+  background: var(--panel2);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.stat strong {
+  display: block;
+  font-size: 24px;
+  color: var(--orange);
+  margin-top: 6px;
+}
+.solve-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.solve {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: var(--panel2);
+  border-radius: 9px;
+}
+.solve-time { font-size: 19px; font-weight: bold; }
+.solve-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.small-button { padding: 7px 10px; font-size: 13px; }
+.small-button.danger { color: var(--red); }
+select, input {
+  background: #292929;
+  color: white;
+  border: 1px solid #555;
+  padding: 10px;
+  border-radius: 8px;
+  max-width: 100%;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.row label { color: var(--muted); }
+#cfopList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.case-button {
+  background: var(--panel2);
+  color: white;
+  border: 1px solid #444;
+  padding: 12px;
+  border-radius: 9px;
+  text-align: left;
+  cursor: pointer;
+}
+.case-button.selected {
+  border-color: var(--orange);
+  background: #392515;
+}
+#caseDetail { margin-top: 18px; }
+#caseImage {
+  display: block;
+  width: min(320px, 100%);
+  max-height: 320px;
+  object-fit: contain;
+  margin: 12px auto;
+  background: white;
+  border-radius: 12px;
+  padding: 8px;
+}
+.algorithm-box, .scramble-box {
+  background: #111;
+  border: 1px solid #444;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 19px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.algorithm-title {
+  color: var(--orange);
+  font-weight: bold;
+  margin: 16px 0 8px;
+}
+.scramble-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+#snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 20;
+}
+.snowflake {
+  position: absolute;
+  top: -20px;
+  color: white;
+  opacity: .8;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) translateX(35px) rotate(360deg); }
+}
+footer {
+  text-align: center;
+  color: #777;
+  padding: 25px 10px;
+  font-size: 13px;
+}
+@media (min-width: 700px) {
+  #touchTimer { max-width: 300px; }
 }
 </style>
 </head>
@@ -87,618 +262,780 @@ footer{color:#777;padding:20px;font-size:13px}
 
 <header>
   <h1>🎄 Wojtek's Timer 🎄</h1>
-  <div class="subtitle">Your personal speedcubing timer</div>
+  <p>Twój timer do speedcubingu</p>
 </header>
 
-<main>
-  <div class="tabs">
-    <button class="active" data-tab="timerPage">Timer</button>
-    <button data-tab="statsPage">Statystyki</button>
-    <button data-tab="attackPage">Time Attack</button>
-    <button data-tab="learnPage">Nauka CFOP</button>
-  </div>
+<nav>
+  <button class="active" data-page="timerPage">Timer</button>
+  <button data-page="statsPage">Statystyki</button>
+  <button data-page="attackPage">Time Attack</button>
+  <button data-page="cfopPage">Nauka CFOP</button>
+</nav>
 
-  <section id="timerPage">
+<main>
+  <section id="timerPage" class="page active">
     <div class="panel">
-      <div class="controls">
-        <label for="puzzle">Kostka:</label>
-        <select id="puzzle">
+      <div class="row">
+        <label for="cubeType">Kostka:</label>
+        <select id="cubeType">
           <option value="2">2×2</option>
           <option value="3" selected>3×3</option>
           <option value="4">4×4</option>
+          <option value="5">5×5</option>
+          <option value="6">6×6</option>
+          <option value="7">7×7</option>
+          <option value="pyraminx">Pyraminx</option>
+          <option value="skewb">Skewb</option>
+          <option value="megaminx">Megaminx</option>
         </select>
-        <button id="newScramble" class="primary">Nowy scramble</button>
+        <button class="small-button" id="newScramble">Nowy scramble</button>
       </div>
-      <div id="scramble">Ładowanie...</div>
+      <div id="scramble">Naciśnij „Nowy scramble”</div>
       <div id="timer">0.00</div>
-      <button id="touchTimer" type="button">PRZYTRZYMAJ, ABY STARTOWAĆ</button>
-      <div class="hint" id="timerHint">
-        Telefon: przytrzymaj przycisk przez 300 ms i puść.
-        Dotknij ponownie, aby zatrzymać.
-        <br>Komputer: użyj spacji.
+      <p class="muted" style="text-align:center" id="timerHint">
+        Spacja na komputerze lub przycisk na telefonie
+      </p>
+      <button id="touchTimer">PRZYTRZYMAJ, ABY STARTOWAĆ</button>
+      <div class="timer-controls">
+        <button class="action-button" id="plusTwo">+2</button>
+        <button class="action-button" id="dnfButton">DNF</button>
+        <button class="action-button" id="resetTimer">Reset</button>
       </div>
     </div>
 
+    <div class="panel">
+      <h2>Ostatnie ułożenia</h2>
+      <div id="recentSolves" class="solve-list">
+        <p class="muted">Brak wyników.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="statsPage" class="page">
     <div class="panel">
       <h2>Statystyki</h2>
       <div class="stats">
-        <div class="stat"><span>Ostatni czas</span><strong id="lastTime">—</strong></div>
-        <div class="stat"><span>Ao5</span><strong id="ao5">—</strong></div>
-        <div class="stat"><span>Ao100</span><strong id="ao100">—</strong></div>
-        <div class="stat"><span>PB</span><strong id="pb">—</strong></div>
+        <div class="stat">Ułożenia<strong id="statCount">0</strong></div>
+        <div class="stat">Średnia<strong id="statAverage">—</strong></div>
+        <div class="stat">Najlepszy<strong id="statBest">—</strong></div>
+        <div class="stat">Ao5<strong id="statAo5">—</strong></div>
+        <div class="stat">Ao12<strong id="statAo12">—</strong></div>
       </div>
     </div>
-
     <div class="panel">
-      <h2>Historia ułożeń</h2>
-      <button id="clearHistory" class="danger">Wyczyść historię</button>
-      <table>
-        <thead><tr><th>#</th><th>Czas</th><th>Scramble</th><th>Akcje</th></tr></thead>
-        <tbody id="history"></tbody>
-      </table>
+      <h2>Historia wyników</h2>
+      <div class="row" style="margin-bottom:12px">
+        <button class="small-button" id="exportResults">Eksportuj wyniki</button>
+        <button class="small-button danger" id="clearResults">Usuń historię</button>
+      </div>
+      <div id="allSolves" class="solve-list">
+        <p class="muted">Brak wyników.</p>
+      </div>
     </div>
   </section>
 
-  <section id="statsPage" class="hidden">
+  <section id="attackPage" class="page">
     <div class="panel">
-      <h2>Statystyki sesji</h2>
-      <div class="stats">
-        <div class="stat"><span>Ułożenia</span><strong id="totalSolves">0</strong></div>
-        <div class="stat"><span>Średnia</span><strong id="average">—</strong></div>
-        <div class="stat"><span>Najlepszy</span><strong id="best">—</strong></div>
-        <div class="stat"><span>Najgorszy</span><strong id="worst">—</strong></div>
-      </div>
-      <div id="puzzleStats"></div>
-    </div>
-  </section>
-
-  <section id="attackPage" class="hidden">
-    <div class="panel">
-      <h2>⚡ Time Attack</h2>
-      <div class="controls">
-        <select id="attackLength">
-          <option value="5">5 ułożeń</option>
-          <option value="10">10 ułożeń</option>
-          <option value="20">20 ułożeń</option>
+      <h2>Time Attack</h2>
+      <p class="muted">Wykonaj określoną liczbę ułożeń i sprawdź swój łączny czas.</p>
+      <div class="row">
+        <label for="attackCount">Liczba ułożeń:</label>
+        <select id="attackCount">
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
         </select>
-        <button id="startAttack" class="primary">Start</button>
+        <button class="action-button primary" id="startAttack">Rozpocznij</button>
       </div>
-      <h2 id="attackProgress">Gotowy?</h2>
-      <p id="attackResult">—</p>
-      <button id="resetAttack">Resetuj</button>
+      <h3 id="attackProgress">Nie rozpoczęto</h3>
+      <div id="attackTime" style="font-size:35px;color:var(--orange)">0.00</div>
+      <p id="attackMessage" class="muted"></p>
+      <button class="small-button" id="resetAttack">Zakończ / Resetuj</button>
     </div>
   </section>
 
-  <section id="learnPage" class="hidden">
+  <section id="cfopPage" class="page">
     <div class="panel">
-      <h2>📚 Nauka CFOP</h2>
-      <p class="hint">Wybierz przypadek, obejrzyj obrazek kostki i naucz się algorytmu.</p>
-
-      <div class="algo-tabs">
-        <button class="active" data-algo="f2l">F2L · 41</button>
-        <button data-algo="oll">OLL · 57</button>
-        <button data-algo="pll">PLL · 21</button>
+      <h2>Nauka CFOP</h2>
+      <p class="muted">
+        Wybierz kategorię i przypadek. Zobaczysz ilustrację, scramble treningowy
+        będący odwrotnością algorytmu oraz algorytm rozwiązania.
+      </p>
+      <div class="row">
+        <label for="cfopCategory">Kategoria:</label>
+        <select id="cfopCategory">
+          <option value="f2l">F2L</option>
+          <option value="oll">OLL</option>
+          <option value="pll">PLL</option>
+        </select>
       </div>
-
-      <input id="algoSearch" class="algo-search" type="search"
-        placeholder="Szukaj przypadku lub nazwy...">
-
-      <div class="algo-layout">
-        <div>
-          <div class="algo-status" id="algoCount">Ładowanie algorytmów...</div>
-          <div class="algo-list" id="algoList"></div>
-        </div>
-        <div class="algo-detail" id="algoDetail">
-          <h2>Ładowanie bazy...</h2>
-        </div>
-      </div>
+      <p id="cfopStatus" class="muted">Ładowanie przypadków...</p>
+      <div id="cfopList"></div>
+      <div id="caseDetail"></div>
     </div>
   </section>
 </main>
 
-<footer>Wojtek's Timer • Wesołych Świąt! 🎄</footer>
+<footer>Wojtek's Timer · Powodzenia w układaniu! 🎄</footer>
 
 <script>
-"use strict";
+/* -------------------------
+   TIMER I WYNIKI
+------------------------- */
 
-// ŚNIEG
-(function(){
-  const snow=document.getElementById("snow");
-  const symbols=["❄","❅","❆"];
-  for(let i=0;i<100;i++){
-    const f=document.createElement("span");
-    f.className="snowflake";
-    f.textContent=symbols[Math.floor(Math.random()*3)];
-    f.style.left=Math.random()*100+"vw";
-    f.style.fontSize=(10+Math.random()*19)+"px";
-    f.style.animationDuration=(5+Math.random()*9)+"s";
-    f.style.animationDelay=(-Math.random()*14)+"s";
-    snow.appendChild(f);
+const STORAGE_KEY = "wojteks-timer-complete-v4";
+let solves = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  solves = Array.isArray(saved) ? saved : [];
+} catch {
+  solves = [];
+}
+
+let running = false;
+let startTime = 0;
+let elapsed = 0;
+let frame = null;
+let readyTimeout = null;
+let touchReady = false;
+let touchPointer = null;
+let pendingPenalty = 0;
+let pendingDNF = false;
+let currentScramble = "";
+let lastSolve = null;
+
+const timerDisplay = document.getElementById("timer");
+const touchButton = document.getElementById("touchTimer");
+
+function formatTime(ms) {
+  if (ms === null || ms === undefined) return "—";
+  const seconds = ms / 1000;
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds - minutes * 60;
+  if (minutes > 0) {
+    return `${minutes}:${remainder.toFixed(2).padStart(5, "0")}`;
   }
-})();
-
-// ZAPIS WYNIKÓW
-const KEY="wojteks-timer-complete-v4";
-let solves=[];
-try{
-  const d=JSON.parse(localStorage.getItem(KEY)||"[]");
-  if(Array.isArray(d))solves=d;
-}catch(e){}
-const $=id=>document.getElementById(id);
-
-let puzzle="3",scramble="";
-let running=false,holding=false;
-let startTime=0,elapsed=0,holdTimeout=null,frame=null;
-let attackActive=false,attackTarget=5,attackCount=0,attackTimes=[];
-
-function save(){localStorage.setItem(KEY,JSON.stringify(solves))}
-function fmt(ms){return Number.isFinite(ms)?(ms/1000).toFixed(2):"DNF"}
-function effective(s){
-  if(s.penalty==="DNF")return Infinity;
-  return s.time+(s.penalty==="+2"?2000:0);
-}
-function valid(list){return list.map(effective).filter(Number.isFinite)}
-function mean(list){
-  const a=valid(list);
-  return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-}
-function ao(list,n){
-  if(list.length<n)return null;
-  const a=list.slice(0,n).map(effective).sort((x,y)=>x-y);
-  a.shift();a.pop();
-  if(a.some(x=>!Number.isFinite(x)))return null;
-  return a.reduce((x,y)=>x+y,0)/a.length;
+  return seconds.toFixed(2);
 }
 
-// SCRAMBLE TIMERA
-const suffixes=["","'","2"];
-function makeScramble(size){
-  const faces=size==="4"
-    ?["R","L","U","D","F","B","Rw","Lw","Uw","Dw","Fw","Bw"]
-    :["R","L","U","D","F","B"];
-  const count=size==="2"?11:size==="3"?20:40;
-  const out=[];let previous="";
-  while(out.length<count){
-    const move=faces[Math.floor(Math.random()*faces.length)];
-    const f=move[0];
-    const axis="RL".includes(f)?"x":"UD".includes(f)?"y":"z";
-    if(axis===previous)continue;
-    previous=axis;
-    out.push(move+suffixes[Math.floor(Math.random()*3)]);
-  }
-  return out.join(" ");
+function saveSolves() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(solves));
+  renderSolves();
+  renderStats();
 }
-function newScramble(){
-  puzzle=$("puzzle").value;
-  scramble=makeScramble(puzzle);
-  $("scramble").textContent=scramble;
-}
-$("puzzle").addEventListener("change",()=>{newScramble();render()});
-$("newScramble").onclick=newScramble;
 
-// TIMER
-function tick(){
-  if(!running)return;
-  elapsed=performance.now()-startTime;
-  $("timer").textContent=fmt(elapsed);
-  frame=requestAnimationFrame(tick);
+function showTimer(ms) {
+  timerDisplay.textContent = formatTime(ms);
 }
-function updateTouchButton(){
-  const b=$("touchTimer");
-  if(running){
-    b.textContent="STOP — DOTKNIJ, ABY ZATRZYMAĆ";
-    b.className="running";
-  }else if(holding){
-    b.textContent="PUŚĆ, ABY STARTOWAĆ!";
-    b.className="ready";
-  }else{
-    b.textContent="PRZYTRZYMAJ, ABY STARTOWAĆ";
-    b.className="";
-  }
+
+function updateTimer() {
+  if (!running) return;
+  elapsed = performance.now() - startTime;
+  showTimer(elapsed);
+  frame = requestAnimationFrame(updateTimer);
 }
-function startTimer(){
-  if(running)return;
-  running=true;holding=false;
-  startTime=performance.now();
-  $("timer").className="running";
-  $("timerHint").textContent="Timer działa! Dotknij przycisk STOP.";
-  updateTouchButton();
-  tick();
+
+function startTimer() {
+  if (running) return;
+  clearTimeout(readyTimeout);
+  touchReady = false;
+  running = true;
+  startTime = performance.now();
+  timerDisplay.classList.remove("ready");
+  timerDisplay.classList.add("running");
+  touchButton.textContent = "STOP";
+  touchButton.classList.remove("ready");
+  updateTimer();
 }
-function stopTimer(){
-  if(!running)return;
-  running=false;
+
+function stopTimer() {
+  if (!running) return;
+  running = false;
   cancelAnimationFrame(frame);
-  elapsed=performance.now()-startTime;
+  elapsed = performance.now() - startTime;
+  timerDisplay.classList.remove("running");
+  showTimer(elapsed);
 
-  solves.unshift({
-    id:Date.now()+Math.random(),time:elapsed,
-    penalty:"",scramble,puzzle,date:new Date().toISOString()
-  });
-  save();
-  $("timer").textContent=fmt(elapsed);
-  $("timer").className="";
-  $("timerHint").textContent="Wynik zapisany! Gotowy na kolejne ułożenie?";
-  newScramble();
-  render();
-  updateTouchButton();
-
-  if(attackActive){
-    attackTimes.push(elapsed);attackCount++;
-    $("attackProgress").textContent="Ułożenie "+attackCount+" / "+attackTarget;
-    if(attackCount>=attackTarget){
-      attackActive=false;
-      const total=attackTimes.reduce((a,b)=>a+b,0);
-      $("attackResult").textContent="Łączny czas: "+fmt(total)+" s • Średnia: "+fmt(total/attackTimes.length)+" s";
-    }
-  }
-}
-
-// PRZYCISK DOTYKOWY
-const touchButton=$("touchTimer");
-let pointerHeld=false;
-
-touchButton.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  if(running){stopTimer();return}
-  if(pointerHeld)return;
-  pointerHeld=true;
-  holding=true;
-  $("timer").className="holding";
-  $("timerHint").textContent="Przygotuj się...";
-  updateTouchButton();
-
-  holdTimeout=setTimeout(()=>{
-    if(pointerHeld){
-      touchButton.className="ready";
-      touchButton.textContent="PUŚĆ, ABY STARTOWAĆ!";
-      $("timer").className="ready";
-      $("timerHint").textContent="Puść przycisk, aby uruchomić timer!";
-    }
-  },300);
-});
-function releasePointer(e){
-  if(!pointerHeld)return;
-  if(e)e.preventDefault();
-  pointerHeld=false;
-  holding=false;
-  clearTimeout(holdTimeout);
-  startTimer();
-}
-touchButton.addEventListener("pointerup",releasePointer);
-touchButton.addEventListener("pointercancel",()=>{
-  pointerHeld=false;holding=false;clearTimeout(holdTimeout);
-  touchButton.className="";
-  updateTouchButton();
-  $("timer").className="";
-});
-touchButton.addEventListener("contextmenu",e=>e.preventDefault());
-
-// KLAWIATURA
-document.addEventListener("keydown",e=>{
-  if(e.code!=="Space"||e.repeat)return;
-  if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;
-  e.preventDefault();
-  if(running){stopTimer();return}
-  if(holding)return;
-  holding=true;
-  $("timer").className="holding";
-  updateTouchButton();
-  holdTimeout=setTimeout(()=>{
-    if(holding){
-      $("timer").className="ready";
-      $("timerHint").textContent="Puść SPACJĘ, aby wystartować!";
-    }
-  },300);
-});
-document.addEventListener("keyup",e=>{
-  if(e.code!=="Space")return;
-  e.preventDefault();
-  if(!holding)return;
-  holding=false;
-  clearTimeout(holdTimeout);
-  startTimer();
-});
-window.addEventListener("blur",()=>{
-  if(pointerHeld){
-    pointerHeld=false;holding=false;clearTimeout(holdTimeout);
-    updateTouchButton();
-  }
-  if(holding){
-    holding=false;clearTimeout(holdTimeout);
-    $("timer").className="";
-  }
-});
-
-// HISTORIA I STATYSTYKI
-function render(){
-  const list=solves.filter(s=>s.puzzle===puzzle);
-  const last=list[0];
-  $("lastTime").textContent=last
-    ?(last.penalty==="DNF"?"DNF":fmt(effective(last))+(last.penalty==="+2"?" (+2)":""))
-    :"—";
-  const vals=valid(list);
-  $("pb").textContent=vals.length?fmt(Math.min(...vals)):"—";
-  const a5=ao(list,5),a100=ao(list,100);
-  $("ao5").textContent=a5===null?"—":fmt(a5);
-  $("ao100").textContent=a100===null?"—":fmt(a100);
-
-  $("history").innerHTML="";
-  list.slice(0,100).forEach((s,i)=>{
-    const tr=document.createElement("tr");
-    [i+1,s.penalty==="DNF"?"DNF":fmt(effective(s))+(s.penalty==="+2"?" (+2)":""),s.scramble]
-      .forEach(value=>{
-        const td=document.createElement("td");
-        td.textContent=value;tr.appendChild(td);
-      });
-    const td=document.createElement("td");
-    const wrap=document.createElement("div");
-    wrap.className="solve-actions";
-    const plus=document.createElement("button");
-    plus.textContent="+2";
-    plus.onclick=()=>{s.penalty=s.penalty==="+2"?"":"+2";save();render()};
-    const dnf=document.createElement("button");
-    dnf.textContent="DNF";
-    dnf.onclick=()=>{s.penalty=s.penalty==="DNF"?"":"DNF";save();render()};
-    const del=document.createElement("button");
-    del.textContent="×";
-    del.onclick=()=>{solves=solves.filter(x=>x.id!==s.id);save();render()};
-    wrap.append(plus,dnf,del);td.appendChild(wrap);tr.appendChild(td);
-    $("history").appendChild(tr);
-  });
-
-  $("totalSolves").textContent=list.length;
-  const avg=mean(list);
-  $("average").textContent=avg===null?"—":fmt(avg);
-  $("best").textContent=vals.length?fmt(Math.min(...vals)):"—";
-  $("worst").textContent=vals.length?fmt(Math.max(...vals)):"—";
-  $("puzzleStats").innerHTML="";
-  ["2","3","4"].forEach(p=>{
-    const group=solves.filter(s=>s.puzzle===p);
-    const m=mean(group);
-    const row=document.createElement("p");
-    row.textContent=p+"×"+p+": "+group.length+" ułożeń • średnia: "+(m===null?"—":fmt(m));
-    $("puzzleStats").appendChild(row);
-  });
-}
-$("clearHistory").onclick=()=>{
-  if(confirm("Usunąć całą historię?")){solves=[];save();render()}
-};
-
-// ZAKŁADKI
-document.querySelectorAll("[data-tab]").forEach(b=>{
-  b.onclick=()=>{
-    document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));
-    b.classList.add("active");
-    ["timerPage","statsPage","attackPage","learnPage"].forEach(id=>{
-      $(id).classList.toggle("hidden",id!==b.dataset.tab);
-    });
+  const result = {
+    id: Date.now() + Math.random(),
+    time: elapsed,
+    penalty: pendingPenalty,
+    dnf: pendingDNF,
+    scramble: currentScramble,
+    date: new Date().toISOString()
   };
-});
 
-// TIME ATTACK
-$("startAttack").onclick=()=>{
-  attackTarget=Number($("attackLength").value);
-  attackCount=0;attackTimes=[];attackActive=true;
-  $("attackProgress").textContent="Ułożenie 0 / "+attackTarget;
-  $("attackResult").textContent="Time Attack rozpoczęty!";
-};
-$("resetAttack").onclick=()=>{
-  attackActive=false;attackCount=0;attackTimes=[];
-  $("attackProgress").textContent="Gotowy?";
-  $("attackResult").textContent="—";
-};
-
-// BAZA CFOP Z OBRAZKAMI
-const DATA_BASE="https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/";
-const DATA_URLS={
-  f2l:DATA_BASE+"data/cfop-f2l.json",
-  oll:DATA_BASE+"data/cfop-oll.json",
-  pll:DATA_BASE+"data/cfop-pll.json"
-};
-const algorithms={f2l:[],oll:[],pll:[]};
-let currentAlgo="f2l",selectedAlgoId=null,algorithmsLoaded=false;
-
-function label(item,index,type){
-  if(type==="pll"&&item.wca_id)return item.wca_id+" Perm";
-  if(item.name)return item.name;
-  return "Przypadek "+String(index+1).padStart(2,"0");
+  solves.unshift(result);
+  lastSolve = result;
+  pendingPenalty = 0;
+  pendingDNF = false;
+  saveSolves();
+  touchButton.textContent = "PRZYTRZYMAJ, ABY STARTOWAĆ";
+  document.getElementById("timerHint").textContent = "Ułożenie zapisane!";
 }
 
-async function loadAlgorithms(){
-  $("algoCount").textContent="Pobieranie algorytmów...";
-  $("algoList").innerHTML="";
-  try{
-    const types=["f2l","oll","pll"];
-    const results=await Promise.all(types.map(async type=>{
-      const response=await fetch(DATA_URLS[type]);
-      if(!response.ok)throw Error("HTTP "+response.status);
-      const data=await response.json();
-      if(!Array.isArray(data))throw Error("Nieprawidłowa baza");
-      return [type,data];
-    }));
-    results.forEach(([type,data])=>{
-      algorithms[type]=data.filter(x=>x&&x.notation);
-    });
-    algorithmsLoaded=true;
-    renderAlgoList();
-  }catch(e){
-    $("algoCount").textContent="Nie udało się pobrać bazy.";
-    $("algoList").innerHTML="";
-    $("algoDetail").innerHTML="<h2>Brak połączenia</h2><p>Sprawdź internet i spróbuj ponownie.</p>";
-    const retry=document.createElement("button");
-    retry.textContent="Spróbuj ponownie";
-    retry.onclick=loadAlgorithms;
-    $("algoDetail").appendChild(retry);
+function resetTimer() {
+  running = false;
+  cancelAnimationFrame(frame);
+  clearTimeout(readyTimeout);
+  touchReady = false;
+  elapsed = 0;
+  pendingPenalty = 0;
+  pendingDNF = false;
+  timerDisplay.classList.remove("running", "ready");
+  showTimer(0);
+  touchButton.textContent = "PRZYTRZYMAJ, ABY STARTOWAĆ";
+  touchButton.classList.remove("ready");
+}
+
+function keyboardHandler(event) {
+  if (event.code !== "Space") return;
+  if (event.repeat) return;
+  if (event.target && ["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(event.target.tagName)) return;
+  event.preventDefault();
+
+  if (running) {
+    stopTimer();
+  } else {
+    startTimer();
   }
 }
+document.addEventListener("keydown", keyboardHandler);
 
-function filtered(){
-  const q=$("algoSearch").value.trim().toLowerCase();
-  return algorithms[currentAlgo].map((item,index)=>({item,index}))
-    .filter(({item,index})=>{
-      const text=[label(item,index,currentAlgo),item.id,item.notation,
-        item.notation_alternative,item.group,item.wca_id]
-        .filter(Boolean).join(" ").toLowerCase();
-      return text.includes(q);
-    });
-}
+document.getElementById("plusTwo").addEventListener("click", () => {
+  if (running) return;
+  pendingPenalty = pendingPenalty === 2000 ? 0 : 2000;
+  pendingDNF = false;
+  document.getElementById("timerHint").textContent =
+    pendingPenalty ? "Kara +2 zostanie dodana do następnego wyniku." : "Kara +2 anulowana.";
+});
 
-function renderAlgoList(){
-  const list=filtered();
-  $("algoCount").textContent=list.length+" z "+algorithms[currentAlgo].length+" przypadków";
-  $("algoList").innerHTML="";
-  if(!list.length){
-    $("algoList").textContent="Nie znaleziono przypadku.";
-    $("algoDetail").innerHTML="<h2>Brak wyników</h2>";
+document.getElementById("dnfButton").addEventListener("click", () => {
+  if (running) return;
+  pendingDNF = !pendingDNF;
+  pendingPenalty = 0;
+  document.getElementById("timerHint").textContent =
+    pendingDNF ? "DNF zostanie przypisane do następnego wyniku." : "DNF anulowane.";
+});
+
+document.getElementById("resetTimer").addEventListener("click", resetTimer);
+
+/* Przycisk dotykowy: przytrzymanie przygotowuje timer,
+   puszczenie uruchamia go, kolejne dotknięcie zatrzymuje. */
+touchButton.addEventListener("pointerdown", event => {
+  event.preventDefault();
+  if (running) {
+    stopTimer();
     return;
   }
-  list.forEach(({item,index})=>{
-    const b=document.createElement("button");
-    b.className="algo-item";
-    if(item.id===selectedAlgoId)b.classList.add("selected");
-    b.textContent=String(index+1).padStart(2,"0")+" · "+label(item,index,currentAlgo);
-    b.onclick=()=>{
-      selectedAlgoId=item.id;
-      renderAlgoList();
-      showAlgo(item,index);
-    };
-    $("algoList").appendChild(b);
-  });
-  const selected=list.find(x=>x.item.id===selectedAlgoId)||list[0];
-  selectedAlgoId=selected.item.id;
-  showAlgo(selected.item,selected.index);
+  if (touchPointer !== null) return;
+  touchPointer = event.pointerId;
+  try { touchButton.setPointerCapture(event.pointerId); } catch {}
+  touchReady = false;
+  touchButton.textContent = "TRZYMAJ...";
+  readyTimeout = setTimeout(() => {
+    touchReady = true;
+    touchButton.classList.add("ready");
+    touchButton.textContent = "PUŚĆ, ABY STARTOWAĆ";
+    timerDisplay.classList.add("ready");
+  }, 300);
+});
+
+function releaseTouch(event) {
+  if (touchPointer === null || event.pointerId !== touchPointer) return;
+  clearTimeout(readyTimeout);
+  touchPointer = null;
+
+  if (touchReady && !running) {
+    startTimer();
+  } else if (!running) {
+    touchButton.textContent = "PRZYTRZYMAJ, ABY STARTOWAĆ";
+    touchButton.classList.remove("ready");
+    timerDisplay.classList.remove("ready");
+  }
+  touchReady = false;
 }
-
-function showAlgo(item,index){
-  const detail=$("algoDetail");
-  detail.innerHTML="";
-
-  const number=document.createElement("div");
-  number.className="algo-number";
-  number.textContent=currentAlgo.toUpperCase()+" · PRZYPADEK "+(index+1);
-
-  const name=document.createElement("div");
-  name.className="algo-name";
-  name.textContent=label(item,index,currentAlgo);
-
-  const group=document.createElement("div");
-  group.className="algo-group";
-  group.textContent="Grupa: "+(item.group||"CFOP");
-
-  detail.append(number,name,group);
-
-  // OBRAZEK KONKRETNEGO PRZYPADKU Z BAZY
-  const imageWrap=document.createElement("div");
-  imageWrap.className="case-image-wrap";
-
-  const image=document.createElement("img");
-  image.className="case-image";
-  image.alt="Obrazek przypadku "+label(item,index,currentAlgo);
-  image.loading="lazy";
-
-  const imagePath=typeof item.image==="string"?item.image:"";
-  if(imagePath.startsWith("./assets/") && !imagePath.includes("..")){
-    image.src=DATA_BASE+imagePath.replace(/^\.\//,"");
-    image.onerror=()=>{
-      image.remove();
-      const fallback=document.createElement("div");
-      fallback.className="image-fallback";
-      fallback.textContent="Obrazek tego przypadku jest chwilowo niedostępny.";
-      imageWrap.appendChild(fallback);
-    };
-  }else{
-    const fallback=document.createElement("div");
-    fallback.className="image-fallback";
-    fallback.textContent="Brak obrazka dla tego przypadku.";
-    imageWrap.appendChild(fallback);
-  }
-  imageWrap.appendChild(image);
-  detail.appendChild(imageWrap);
-
-  const title=document.createElement("div");
-  title.className="algorithm-title";
-  title.textContent="ROZWIĄZANIE — ALGORYTM";
-  detail.appendChild(title);
-
-  const formula=document.createElement("div");
-  formula.className="algorithm";
-  formula.textContent=item.notation;
-  detail.appendChild(formula);
-
-  if(item.notation_alternative){
-    const altTitle=document.createElement("div");
-    altTitle.className="algorithm-title";
-    altTitle.textContent="ALTERNATYWNY ALGORYTM";
-    const alt=document.createElement("div");
-    alt.className="algorithm";
-    alt.textContent=item.notation_alternative;
-    detail.append(altTitle,alt);
-  }
-
-  if(item.wca_id){
-    const wca=document.createElement("p");
-    wca.className="algo-group";
-    wca.textContent="Numer WCA: "+item.wca_id;
-    detail.appendChild(wca);
-  }
-
-  const copy=document.createElement("button");
-  copy.className="primary algo-copy";
-  copy.textContent="Kopiuj algorytm";
-  copy.onclick=async()=>{
-    try{
-      await navigator.clipboard.writeText(item.notation);
-      copy.textContent="Skopiowano!";
-    }catch(e){
-      copy.textContent="Nie udało się skopiować";
+touchButton.addEventListener("pointerup", releaseTouch);
+touchButton.addEventListener("pointercancel", releaseTouch);
+touchButton.addEventListener("lostpointercapture", event => {
+  if (touchPointer === event.pointerId) {
+    clearTimeout(readyTimeout);
+    touchPointer = null;
+    touchReady = false;
+    if (!running) {
+      touchButton.textContent = "PRZYTRZYMAJ, ABY STARTOWAĆ";
+      touchButton.classList.remove("ready");
+      timerDisplay.classList.remove("ready");
     }
-  };
-  detail.appendChild(copy);
-
-  const nav=document.createElement("div");
-  nav.className="algo-nav";
-  const prev=document.createElement("button");
-  prev.textContent="← Poprzedni";
-  prev.onclick=()=>moveAlgo(-1);
-  const next=document.createElement("button");
-  next.textContent="Następny →";
-  next.onclick=()=>moveAlgo(1);
-  nav.append(prev,next);
-  detail.appendChild(nav);
-}
-
-function moveAlgo(direction){
-  const list=filtered();
-  if(!list.length)return;
-  let index=list.findIndex(x=>x.item.id===selectedAlgoId);
-  index=(index+direction+list.length)%list.length;
-  selectedAlgoId=list[index].item.id;
-  renderAlgoList();
-  const buttons=$("algoList").querySelectorAll("button");
-  if(buttons[index])buttons[index].scrollIntoView({block:"nearest"});
-}
-
-document.querySelectorAll("[data-algo]").forEach(b=>{
-  b.onclick=()=>{
-    document.querySelectorAll("[data-algo]").forEach(x=>x.classList.remove("active"));
-    b.classList.add("active");
-    currentAlgo=b.dataset.algo;
-    selectedAlgoId=null;
-    if(algorithmsLoaded)renderAlgoList();
-  };
+  }
 });
 
-$("algoSearch").addEventListener("input",()=>{
-  if(algorithmsLoaded)renderAlgoList();
-});
+/* -------------------------
+   SCRAMBLE GENERATOR
+------------------------- */
 
-// START
+const faces = ["U", "D", "R", "L", "F", "B"];
+const suffixes = ["", "'", "2"];
+
+function randomChoice(array) {
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+function generateScramble(type) {
+  if (type === "pyraminx") {
+    const moves = ["U", "L", "R", "B"];
+    return Array.from({length: 11}, () =>
+      randomChoice(moves) + randomChoice(["", "'"])
+    ).join(" ");
+  }
+
+  if (type === "skewb") {
+    const moves = ["R", "L", "U", "B"];
+    return Array.from({length: 11}, () =>
+      randomChoice(moves) + randomChoice(["", "'"])
+    ).join(" ");
+  }
+
+  if (type === "megaminx") {
+    const groups = [];
+    for (let i = 0; i < 7; i++) {
+      groups.push(
+        Array.from({length: 10}, () =>
+          randomChoice(["R++", "R--", "D++", "D--", "U"])
+        ).join(" ")
+      );
+    }
+    return groups.join(" / ");
+  }
+
+  const size = Number(type);
+  const length = size === 2 ? 11 : size === 3 ? 20 : size === 4 ? 40 : size * 10;
+  const moves = [];
+  let previousFace = "";
+  let previousAxis = "";
+
+  while (moves.length < length) {
+    let face = randomChoice(faces);
+    const axis = "UD".includes(face) ? "UD" :
+                 "RL".includes(face) ? "RL" : "FB";
+
+    if (face === previousFace || axis === previousAxis) continue;
+
+    let move = face;
+    if (size >= 4 && Math.random() > .55) move += "w";
+    move += randomChoice(suffixes);
+
+    moves.push(move);
+    previousFace = face;
+    previousAxis = axis;
+  }
+
+  return moves.join(" ");
+}
+
+function newScramble() {
+  currentScramble = generateScramble(document.getElementById("cubeType").value);
+  document.getElementById("scramble").textContent = currentScramble;
+}
+document.getElementById("newScramble").addEventListener("click", newScramble);
+document.getElementById("cubeType").addEventListener("change", newScramble);
 newScramble();
-render();
-loadAlgorithms();
-updateTouchButton();
+
+/* -------------------------
+   HISTORIA I STATYSTYKI
+------------------------- */
+
+function resultValue(solve) {
+  if (solve.dnf) return Infinity;
+  return solve.time + (solve.penalty || 0);
+}
+
+function visibleTime(solve) {
+  if (solve.dnf) return "DNF";
+  return formatTime(solve.time + (solve.penalty || 0)) +
+    (solve.penalty ? " (+2)" : "");
+}
+
+function averageOf(count) {
+  if (solves.length < count) return null;
+  const group = solves.slice(0, count);
+  const values = group.map(resultValue).sort((a,b) => a-b);
+  if (values.includes(Infinity)) {
+    if (count === 5 || count === 12) {
+      values.pop();
+      values.shift();
+      const remaining = values.filter(Number.isFinite);
+      if (remaining.length !== count - 2) return null;
+      return remaining.reduce((a,b) => a+b, 0) / remaining.length;
+    }
+    return null;
+  }
+  const trimmed = values.slice(1, -1);
+  return trimmed.reduce((a,b) => a+b, 0) / trimmed.length;
+}
+
+function renderStats() {
+  const valid = solves.filter(s => !s.dnf).map(resultValue);
+  document.getElementById("statCount").textContent = solves.length;
+  document.getElementById("statAverage").textContent =
+    valid.length ? formatTime(valid.reduce((a,b)=>a+b,0)/valid.length) : "—";
+  document.getElementById("statBest").textContent =
+    valid.length ? formatTime(Math.min(...valid)) : "—";
+  const ao5 = averageOf(5);
+  const ao12 = averageOf(12);
+  document.getElementById("statAo5").textContent = ao5 === null ? "—" : formatTime(ao5);
+  document.getElementById("statAo12").textContent = ao12 === null ? "—" : formatTime(ao12);
+}
+
+function createSolveElement(solve, index) {
+  const row = document.createElement("div");
+  row.className = "solve";
+
+  const info = document.createElement("div");
+  const time = document.createElement("div");
+  time.className = "solve-time";
+  time.textContent = `#${index + 1}  ${visibleTime(solve)}`;
+  const date = document.createElement("div");
+  date.className = "muted";
+  date.style.fontSize = "12px";
+  date.textContent = new Date(solve.date).toLocaleString("pl-PL");
+  info.append(time, date);
+
+  const actions = document.createElement("div");
+  actions.className = "solve-actions";
+
+  const scrambleButton = document.createElement("button");
+  scrambleButton.className = "small-button";
+  scrambleButton.textContent = "Scramble";
+  scrambleButton.addEventListener("click", () => {
+    alert(solve.scramble || "Brak zapisanego scramble'a.");
+  });
+
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "small-button danger";
+  deleteButton.textContent = "Usuń";
+  deleteButton.addEventListener("click", () => {
+    solves = solves.filter(s => s.id !== solve.id);
+    saveSolves();
+  });
+
+  actions.append(scrambleButton, deleteButton);
+  row.append(info, actions);
+  return row;
+}
+
+function renderSolves() {
+  const recent = document.getElementById("recentSolves");
+  const all = document.getElementById("allSolves");
+  recent.replaceChildren();
+  all.replaceChildren();
+
+  if (!solves.length) {
+    recent.textContent = "Brak wyników.";
+    all.textContent = "Brak wyników.";
+    recent.className = "muted";
+    all.className = "muted";
+    return;
+  }
+
+  recent.className = "solve-list";
+  all.className = "solve-list";
+  solves.slice(0, 5).forEach((s, i) => recent.append(createSolveElement(s, i)));
+  solves.forEach((s, i) => all.append(createSolveElement(s, i)));
+}
+
+document.getElementById("clearResults").addEventListener("click", () => {
+  if (!confirm("Czy na pewno usunąć całą historię?")) return;
+  solves = [];
+  saveSolves();
+});
+
+document.getElementById("exportResults").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(solves, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "wojteks-timer-wyniki.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+renderSolves();
+renderStats();
+
+/* -------------------------
+   TIME ATTACK
+------------------------- */
+
+let attackActive = false;
+let attackTotal = 0;
+let attackDone = 0;
+let attackTarget = 5;
+let attackStart = 0;
+let attackFrame = null;
+
+const attackTime = document.getElementById("attackTime");
+const attackProgress = document.getElementById("attackProgress");
+const attackMessage = document.getElementById("attackMessage");
+
+function updateAttackClock() {
+  if (!attackActive) return;
+  attackTime.textContent = formatTime(attackTotal + (performance.now() - attackStart));
+  attackFrame = requestAnimationFrame(updateAttackClock);
+}
+
+document.getElementById("startAttack").addEventListener("click", () => {
+  if (attackActive) return;
+  attackTarget = Number(document.getElementById("attackCount").value);
+  attackDone = 0;
+  attackTotal = 0;
+  attackActive = true;
+  attackMessage.textContent = "Rozpocznij ułożenie. Po każdym stopie wynik zostanie doliczony.";
+  attackProgress.textContent = `Ułożenie 0/${attackTarget}`;
+  attackStart = performance.now();
+  updateAttackClock();
+});
+
+function recordAttackSolve(solve) {
+  if (!attackActive) return;
+  if (solve.dnf) {
+    attackActive = false;
+    cancelAnimationFrame(attackFrame);
+    attackMessage.textContent = "Time Attack zakończony: DNF.";
+    return;
+  }
+  attackTotal += solve.time + (solve.penalty || 0);
+  attackDone++;
+  if (attackDone >= attackTarget) {
+    attackActive = false;
+    cancelAnimationFrame(attackFrame);
+    attackTime.textContent = formatTime(attackTotal);
+    attackProgress.textContent = `${attackDone}/${attackTarget} — KONIEC!`;
+    attackMessage.textContent = `Łączny czas: ${formatTime(attackTotal)}`;
+  } else {
+    attackProgress.textContent = `Ułożenie ${attackDone}/${attackTarget}`;
+    attackStart = performance.now();
+  }
+}
+
+document.getElementById("resetAttack").addEventListener("click", () => {
+  attackActive = false;
+  cancelAnimationFrame(attackFrame);
+  attackDone = 0;
+  attackTotal = 0;
+  attackTime.textContent = "0.00";
+  attackProgress.textContent = "Nie rozpoczęto";
+  attackMessage.textContent = "";
+});
+
+/* -------------------------
+   NAWIGACJA
+------------------------- */
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    button.classList.add("active");
+    document.getElementById(button.dataset.page).classList.add("active");
+  });
+});
+
+/* -------------------------
+   CFOP
+------------------------- */
+
+const DATA_BASE =
+  "https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/";
+
+const CFOP_URLS = {
+  f2l: "https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-f2l.json",
+  oll: "https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-oll.json",
+  pll: "https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-pll.json"
+};
+
+let cfopData = {f2l: [], oll: [], pll: []};
+let cfopLoaded = {f2l: false, oll: false, pll: false};
+let selectedCase = null;
+
+function expandNotation(source) {
+  let s = String(source || "").replace(/[’‘]/g, "'");
+  let previous;
+  do {
+    previous = s;
+    s = s.replace(/\(([^()]*)\)\s*(\d*)/g, (_, inside, n) => {
+      const count = n ? Math.min(Number(n), 20) : 1;
+      return Array(count).fill(inside).join(" ");
+    });
+  } while (s !== previous && s.includes("("));
+
+  return s.replace(/[()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean);
+}
+
+function invertMove(move) {
+  if (/2'?$/.test(move)) return move.replace(/2'?$/, "2");
+  if (move.endsWith("'")) return move.slice(0, -1);
+  return move + "'";
+}
+
+function makeCaseScramble(notation) {
+  return expandNotation(notation).reverse().map(invertMove).join(" ");
+}
+
+function getCaseName(item, index) {
+  return item.name || item.group || item.id || `Przypadek ${index + 1}`;
+}
+
+async function loadCfop(category) {
+  const status = document.getElementById("cfopStatus");
+  status.textContent = "Ładowanie przypadków...";
+
+  try {
+    if (!cfopLoaded[category]) {
+      const response = await fetch(CFOP_URLS[category]);
+      if (!response.ok) throw new Error("Nie udało się pobrać danych.");
+      const data = await response.json();
+
+      if (Array.isArray(data)) {
+        cfopData[category] = data;
+      } else if (data && Array.isArray(data.cases)) {
+        cfopData[category] = data.cases;
+      } else if (data && typeof data === "object") {
+        cfopData[category] = Object.values(data).filter(x => x && typeof x === "object");
+      } else {
+        cfopData[category] = [];
+      }
+      cfopLoaded[category] = true;
+    }
+
+    status.textContent = `Załadowano ${cfopData[category].length} przypadków.`;
+    renderCfopList(category);
+  } catch (error) {
+    status.textContent = "Nie udało się załadować CFOP. Sprawdź połączenie z internetem i odśwież stronę.";
+    console.error(error);
+  }
+}
+
+function renderCfopList(category) {
+  const list = document.getElementById("cfopList");
+  list.replaceChildren();
+  document.getElementById("caseDetail").replaceChildren();
+
+  cfopData[category].forEach((item, index) => {
+    const button = document.createElement("button");
+    button.className = "case-button";
+    button.textContent = getCaseName(item, index);
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".case-button").forEach(b => b.classList.remove("selected"));
+      button.classList.add("selected");
+      renderCaseDetail(item, index, category);
+    });
+    list.append(button);
+  });
+}
+
+function renderCaseDetail(item, index, category) {
+  const detail = document.getElementById("caseDetail");
+  detail.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = getCaseName(item, index);
+  detail.append(heading);
+
+  const imagePath = typeof item.image === "string" ? item.image : "";
+  if (imagePath.startsWith("./assets/") && !imagePath.includes("..")) {
+    const image = document.createElement("img");
+    image.id = "caseImage";
+    image.alt = `Ilustracja przypadku ${getCaseName(item, index)}`;
+    image.src = DATA_BASE + imagePath.replace(/^\.\//, "");
+    image.onerror = () => {
+      image.alt = "Nie udało się załadować ilustracji tego przypadku.";
+      image.style.display = "none";
+    };
+    detail.append(image);
+  }
+
+  const scrambleTitle = document.createElement("div");
+  scrambleTitle.className = "algorithm-title";
+  scrambleTitle.textContent = "SCRAMBLE TRENINGOWY — USTAWIENIE PRZYPADKU";
+
+  const scrambleBox = document.createElement("div");
+  scrambleBox.className = "scramble-box";
+  scrambleBox.textContent = makeCaseScramble(item.notation || "");
+
+  const note = document.createElement("div");
+  note.className = "scramble-note";
+  note.textContent =
+    "Wykonaj ten ciąg ruchów na ułożonej kostce, aby otrzymać ustawienie treningowe. To odwrotność algorytmu z bazy, a nie oficjalny scramble WCA. W przypadku algorytmów zależnych od kontekstu ilustracja może nie odpowiadać idealnie uzyskanemu stanowi.";
+
+  const algorithmTitle = document.createElement("div");
+  algorithmTitle.className = "algorithm-title";
+  algorithmTitle.textContent = "ALGORYTM ROZWIĄZANIA";
+
+  const algorithm = document.createElement("div");
+  algorithm.className = "algorithm-box";
+  algorithm.textContent = item.notation || "Brak algorytmu.";
+
+  detail.append(
+    scrambleTitle,
+    scrambleBox,
+    note,
+    algorithmTitle,
+    algorithm
+  );
+
+  if (item.notation_alternative) {
+    const altTitle = document.createElement("div");
+    altTitle.className = "algorithm-title";
+    altTitle.textContent = "ALTERNATYWNY ALGORYTM";
+
+    const alt = document.createElement("div");
+    alt.className = "algorithm-box";
+    alt.textContent = item.notation_alternative;
+    detail.append(altTitle, alt);
+  }
+}
+
+document.getElementById("cfopCategory").addEventListener("change", event => {
+  selectedCase = null;
+  loadCfop(event.target.value);
+});
+
+loadCfop("f2l");
+
+/* -------------------------
+   PODŁĄCZENIE TIME ATTACK
+------------------------- */
+
+const originalStopTimer = stopTimer;
+stopTimer = function() {
+  if (!running) return;
+  originalStopTimer();
+  if (lastSolve) recordAttackSolve(lastSolve);
+};
+
+/* -------------------------
+   ŚNIEG
+------------------------- */
+
+const snowContainer = document.getElementById("snow");
+
+for (let i = 0; i < 65; i++) {
+  const flake = document.createElement("div");
+  flake.className = "snowflake";
+  flake.textContent = "❄";
+  flake.style.left = Math.random() * 100 + "%";
+  flake.style.fontSize = (8 + Math.random() * 13) + "px";
+  flake.style.animationDuration = (7 + Math.random() * 12) + "s";
+  flake.style.animationDelay = (-Math.random() * 15) + "s";
+  snowContainer.append(flake);
+}
 </script>
 </body>
 </html>
+
 
